@@ -704,24 +704,21 @@ public class TelegramVerticle extends AbstractVerticle {
                 .compose(tuple2 -> {
                     TdApi.File file = tuple2.v1;
                     FileRecord fileRecord = tuple2.v2;
-                    if (fileRecord == null) {
-                        return Future.failedFuture("File not found");
-                    }
 
-                    if (fileRecord.isTransferStatus(FileRecord.TransferStatus.completed)) {
-                        if (FileUtil.del(fileRecord.localPath())) {
-                            log.debug("[%s] Remove file success: %s".formatted(this.getRootId(), fileRecord.localPath()));
-                        }
+                    if (fileRecord != null
+                            && fileRecord.isTransferStatus(FileRecord.TransferStatus.completed)
+                            && FileUtil.del(fileRecord.localPath())) {
+                        log.debug("[%s] Remove file success: %s".formatted(this.getRootId(), fileRecord.localPath()));
                     }
 
                     if (file != null && file.local != null && StrUtil.isNotBlank(file.local.path)) {
                         return client.execute(new TdApi.DeleteFile(fileId))
                                 .map(file);
-                    } else if (!fileRecord.isTransferStatus(FileRecord.TransferStatus.completed)
-                               && StrUtil.isNotBlank(fileRecord.localPath())) {
-                        if (FileUtil.del(fileRecord.localPath())) {
-                            log.debug("[%s] Remove file success: %s".formatted(this.getRootId(), fileRecord.localPath()));
-                        }
+                    } else if (fileRecord != null
+                               && !fileRecord.isTransferStatus(FileRecord.TransferStatus.completed)
+                               && StrUtil.isNotBlank(fileRecord.localPath())
+                               && FileUtil.del(fileRecord.localPath())) {
+                        log.debug("[%s] Remove file success: %s".formatted(this.getRootId(), fileRecord.localPath()));
                     }
                     return Future.succeededFuture(file);
                 })
