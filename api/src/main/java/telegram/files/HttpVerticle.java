@@ -57,6 +57,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class HttpVerticle extends AbstractVerticle {
 
@@ -885,13 +886,32 @@ public class HttpVerticle extends AbstractVerticle {
     }
 
     private void handleSettingsCreate(RoutingContext ctx) {
-        JsonObject object = ctx.body().asJsonObject();
+        JsonObject object = bodyJsonObjectOrFail(ctx);
+        if (object == null) {
+            return;
+        }
         if (CollUtil.isEmpty(object)) {
             ctx.fail(400);
             return;
         }
 
-        Future.all(object.stream()
+        List<Map.Entry<String, Object>> validSettings = object.stream()
+                .filter(setting -> {
+                    try {
+                        SettingKey.valueOf(setting.getKey());
+                        return true;
+                    } catch (IllegalArgumentException e) {
+                        log.warn("Ignore unknown setting key: " + setting.getKey());
+                        return false;
+                    }
+                })
+                .toList();
+        if (validSettings.isEmpty()) {
+            ctx.fail(400);
+            return;
+        }
+
+        Future.all(validSettings.stream()
                         .map(setting -> DataVerticle.settingRepository.createOrUpdate(setting.getKey(),
                                 Convert.toStr(setting.getValue(), "")))
                         .toList())
@@ -955,7 +975,10 @@ public class HttpVerticle extends AbstractVerticle {
             );
             return;
         }
-        JsonObject jsonObject = ctx.body().asJsonObject();
+        JsonObject jsonObject = bodyJsonObjectOrFail(ctx);
+        if (jsonObject == null) {
+            return;
+        }
         String proxyName = jsonObject.getString("proxyName");
 
         TelegramVerticle newTelegramVerticle = TelegramVerticles.create(DataVerticle.telegramRepository.getRootPath());
@@ -1090,7 +1113,7 @@ public class HttpVerticle extends AbstractVerticle {
 
         telegramVerticle.getChatFiles(Convert.toLong(chatId), filter)
                 .onSuccess(ctx::json)
-                .onFailure(ctx::fail);
+                .onFailure(failure -> failWithTelegramError(ctx, failure));
     }
 
     private void handleTelegramFilesCount(RoutingContext ctx) {
@@ -1118,7 +1141,7 @@ public class HttpVerticle extends AbstractVerticle {
         }
         telegramVerticle.getChatFilesCount(chatId)
                 .onSuccess(ctx::json)
-                .onFailure(ctx::fail);
+                .onFailure(failure -> failWithTelegramError(ctx, failure));
     }
 
     private void handleTelegramDownloadStatistics(RoutingContext ctx) {
@@ -1129,7 +1152,12 @@ public class HttpVerticle extends AbstractVerticle {
 
         String type = ctx.request().getParam("type");
         String timeRange = ctx.request().getParam("timeRange");
-        (Objects.equals(type, "phase") ? telegramVerticle.getDownloadStatisticsByPhase(Convert.toInt(timeRange, 1)) :
+        int range = Convert.toInt(timeRange, 1);
+        if (range < 1 || range > 4) {
+            ctx.fail(400);
+            return;
+        }
+        (Objects.equals(type, "phase") ? telegramVerticle.getDownloadStatisticsByPhase(range) :
                 telegramVerticle.getDownloadStatistics())
                 .onSuccess(ctx::json)
                 .onFailure(ctx::fail);
@@ -1165,9 +1193,13 @@ public class HttpVerticle extends AbstractVerticle {
 
     private void handleTelegramToggleProxy(RoutingContext ctx) {
         String telegramId = ctx.request().getParam("telegramId");
+        JsonObject body = bodyJsonObjectOrFail(ctx);
+        if (body == null) {
+            return;
+        }
         TelegramVerticles.get(telegramId)
                 .ifPresentOrElse(telegramVerticle ->
-                        telegramVerticle.toggleProxy(ctx.body().asJsonObject())
+                        telegramVerticle.toggleProxy(body)
                                 .onSuccess(r -> ctx.json(JsonObject.of("proxy", r)))
                                 .onFailure(ctx::fail), () -> ctx.fail(404));
     }
@@ -1221,7 +1253,15 @@ public class HttpVerticle extends AbstractVerticle {
         if (telegramVerticle == null) {
             return;
         }
-        JsonObject params = ctx.body().asJsonObject();
+        JsonObject params = null;
+        if (ctx.body() != null) {
+            try {
+                params = ctx.body().asJsonObject();
+            } catch (RuntimeException exception) {
+                ctx.fail(400);
+                return;
+            }
+        }
         telegramVerticle.execute(method, params == null ? null : params.getMap())
                 .onSuccess(code -> ctx.json(JsonObject.of("code", code)))
                 .onFailure(ctx::fail);
@@ -1269,9 +1309,15 @@ public class HttpVerticle extends AbstractVerticle {
     }
 
     private void handleFileStartDownload(RoutingContext ctx) {
-        TelegramVerticle telegramVerticle = TelegramVerticles.getOrElseThrow(ctx.pathParam("telegramId"));
+        TelegramVerticle telegramVerticle = getTelegramVerticleByPath(ctx);
+        if (telegramVerticle == null) {
+            return;
+        }
 
-        JsonObject jsonObject = ctx.body().asJsonObject();
+        JsonObject jsonObject = bodyJsonObjectOrFail(ctx);
+        if (jsonObject == null) {
+            return;
+        }
         Long chatId = jsonObject.getLong("chatId");
         Long messageId = jsonObject.getLong("messageId");
         Integer fileId = jsonObject.getInteger("fileId");
@@ -1285,9 +1331,15 @@ public class HttpVerticle extends AbstractVerticle {
     }
 
     private void handleFileCancelDownload(RoutingContext ctx) {
-        TelegramVerticle telegramVerticle = TelegramVerticles.getOrElseThrow(ctx.pathParam("telegramId"));
+        TelegramVerticle telegramVerticle = getTelegramVerticleByPath(ctx);
+        if (telegramVerticle == null) {
+            return;
+        }
 
-        JsonObject jsonObject = ctx.body().asJsonObject();
+        JsonObject jsonObject = bodyJsonObjectOrFail(ctx);
+        if (jsonObject == null) {
+            return;
+        }
         Integer fileId = jsonObject.getInteger("fileId");
         if (fileId == null) {
             ctx.fail(400);
@@ -1298,9 +1350,15 @@ public class HttpVerticle extends AbstractVerticle {
     }
 
     private void handleFileTogglePauseDownload(RoutingContext ctx) {
-        TelegramVerticle telegramVerticle = TelegramVerticles.getOrElseThrow(ctx.pathParam("telegramId"));
+        TelegramVerticle telegramVerticle = getTelegramVerticleByPath(ctx);
+        if (telegramVerticle == null) {
+            return;
+        }
 
-        JsonObject jsonObject = ctx.body().asJsonObject();
+        JsonObject jsonObject = bodyJsonObjectOrFail(ctx);
+        if (jsonObject == null) {
+            return;
+        }
         Integer fileId = jsonObject.getInteger("fileId");
         Boolean isPaused = jsonObject.getBoolean("isPaused");
         if (fileId == null || isPaused == null) {
@@ -1313,9 +1371,15 @@ public class HttpVerticle extends AbstractVerticle {
     }
 
     private void handleFileRemove(RoutingContext ctx) {
-        TelegramVerticle telegramVerticle = TelegramVerticles.getOrElseThrow(ctx.pathParam("telegramId"));
+        TelegramVerticle telegramVerticle = getTelegramVerticleByPath(ctx);
+        if (telegramVerticle == null) {
+            return;
+        }
 
-        JsonObject jsonObject = ctx.body().asJsonObject();
+        JsonObject jsonObject = bodyJsonObjectOrFail(ctx);
+        if (jsonObject == null) {
+            return;
+        }
         Integer fileId = jsonObject.getInteger("fileId");
         String uniqueId = jsonObject.getString("uniqueId");
         if (fileId == null && StrUtil.isBlank(uniqueId)) {
@@ -1351,7 +1415,10 @@ public class HttpVerticle extends AbstractVerticle {
     }
 
     private void handleFileTogglePauseDownloadMultiple(RoutingContext ctx) {
-        JsonObject jsonObject = ctx.body().asJsonObject();
+        JsonObject jsonObject = bodyJsonObjectOrFail(ctx);
+        if (jsonObject == null) {
+            return;
+        }
         Boolean isPaused = jsonObject.getBoolean("isPaused");
         if (isPaused == null) {
             ctx.fail(400);
@@ -1368,10 +1435,11 @@ public class HttpVerticle extends AbstractVerticle {
     }
 
     private void handleFileSetUploadLimitMultiple(RoutingContext ctx) {
-        JsonObject body = ctx.body().asJsonObject();
-        Long uploadLimitBytesPerSecond = Convert.toLong(
-                body == null ? null : body.getValue("uploadLimitBytesPerSecond")
-        );
+        JsonObject body = bodyJsonObjectOrFail(ctx);
+        if (body == null) {
+            return;
+        }
+        Long uploadLimitBytesPerSecond = Convert.toLong(body.getValue("uploadLimitBytesPerSecond"));
         if (uploadLimitBytesPerSecond == null || uploadLimitBytesPerSecond < 0) {
             ctx.fail(400);
             return;
@@ -1396,7 +1464,10 @@ public class HttpVerticle extends AbstractVerticle {
     }
 
     private void handleFileTagsUpdateMultiple(RoutingContext ctx) {
-        JsonObject jsonObject = ctx.body().asJsonObject();
+        JsonObject jsonObject = bodyJsonObjectOrFail(ctx);
+        if (jsonObject == null) {
+            return;
+        }
         String tags = jsonObject.getString("tags");
         if (StrUtil.isBlank(tags)) {
             ctx.fail(400);
@@ -1412,7 +1483,10 @@ public class HttpVerticle extends AbstractVerticle {
     }
 
     private void handleFileMultiple(RoutingContext ctx, Function2<TelegramVerticle, JsonObject, Future<?>> handler) {
-        JsonObject jsonObject = ctx.body().asJsonObject();
+        JsonObject jsonObject = bodyJsonObjectOrFail(ctx);
+        if (jsonObject == null) {
+            return;
+        }
         JsonArray files = jsonObject.getJsonArray("files");
         if (CollUtil.isEmpty(files)) {
             ctx.fail(400);
@@ -1424,7 +1498,10 @@ public class HttpVerticle extends AbstractVerticle {
         Future.all(groupingByTelegramId.entrySet()
                         .stream()
                         .flatMap(entry -> {
-                            TelegramVerticle telegramVerticle = TelegramVerticles.getOrElseThrow(entry.getKey());
+                            TelegramVerticle telegramVerticle = TelegramVerticles.get(entry.getKey()).orElse(null);
+                            if (telegramVerticle == null) {
+                                return Stream.of(Future.failedFuture("Telegram account not found!"));
+                            }
 
                             return entry.getValue().stream()
                                     .map(f -> {
@@ -1456,8 +1533,11 @@ public class HttpVerticle extends AbstractVerticle {
             String seedControlType,
             long uploadLimitBytesPerSecond
     ) {
-        JsonObject body = ctx.body().asJsonObject();
-        JsonArray files = body == null ? null : body.getJsonArray("files");
+        JsonObject body = bodyJsonObjectOrFail(ctx);
+        if (body == null) {
+            return;
+        }
+        JsonArray files = body.getJsonArray("files");
         if (CollUtil.isEmpty(files)) {
             ctx.fail(400);
             return;
@@ -1468,7 +1548,11 @@ public class HttpVerticle extends AbstractVerticle {
                         .map(file -> {
                             Long telegramId = file.getLong("telegramId");
                             if (telegramId != null && telegramId != 0) {
-                                return telegramHandler.apply(TelegramVerticles.getOrElseThrow(telegramId), file);
+                                TelegramVerticle telegramVerticle = TelegramVerticles.get(telegramId).orElse(null);
+                                if (telegramVerticle == null) {
+                                    return Future.failedFuture("Telegram account not found!");
+                                }
+                                return telegramHandler.apply(telegramVerticle, file);
                             }
                             if (unifiedFileDownloadService == null) {
                                 return Future.failedFuture("Seed control is unavailable");
@@ -1497,14 +1581,20 @@ public class HttpVerticle extends AbstractVerticle {
     }
 
     private void handleAutoSettingsUpdate(RoutingContext ctx) {
-        TelegramVerticle telegramVerticle = TelegramVerticles.getOrElseThrow(ctx.pathParam("telegramId"));
+        TelegramVerticle telegramVerticle = getTelegramVerticleByPath(ctx);
+        if (telegramVerticle == null) {
+            return;
+        }
 
         String chatId = ctx.request().getParam("chatId");
         if (StrUtil.isBlank(chatId)) {
             ctx.fail(400);
             return;
         }
-        JsonObject params = ctx.body().asJsonObject();
+        JsonObject params = bodyJsonObjectOrFail(ctx);
+        if (params == null) {
+            return;
+        }
         telegramVerticle.updateAutoSettings(Convert.toLong(chatId), params)
                 .onSuccess(_ -> ctx.end())
                 .onFailure(ctx::fail);
@@ -1535,7 +1625,10 @@ public class HttpVerticle extends AbstractVerticle {
             return;
         }
 
-        JsonObject params = ctx.body().asJsonObject();
+        JsonObject params = bodyJsonObjectOrFail(ctx);
+        if (params == null) {
+            return;
+        }
         String tags = params.getString("tags");
         DataVerticle.fileRepository.updateTags(uniqueId, tags)
                 .onSuccess(_ -> ctx.end())
@@ -1551,6 +1644,29 @@ public class HttpVerticle extends AbstractVerticle {
             return null;
         }
         return telegramVerticle;
+    }
+
+    private JsonObject bodyJsonObjectOrFail(RoutingContext ctx) {
+        JsonObject body = null;
+        try {
+            body = ctx.body() == null ? null : ctx.body().asJsonObject();
+        } catch (RuntimeException e) {
+            ctx.fail(400);
+            return null;
+        }
+        if (body == null || body.isEmpty()) {
+            ctx.fail(400);
+            return null;
+        }
+        return body;
+    }
+
+    private void failWithTelegramError(RoutingContext ctx, Throwable failure) {
+        if (failure instanceof TelegramRunException tre && tre.getError().code == 400) {
+            ctx.fail(404);
+        } else {
+            ctx.fail(failure);
+        }
     }
 
     private TelegramVerticle getTelegramVerticleByPath(RoutingContext ctx) {
