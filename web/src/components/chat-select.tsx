@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import {
   Archive,
   Bookmark,
@@ -71,7 +72,7 @@ export default function ChatSelect({ disabled }: { disabled: boolean }) {
           <span className="min-w-0 truncate">{selectedChatName}</span>
         </div>
       ) : (
-        <span className="text-muted-foreground">Select chat ...</span>
+        <span className="text-muted-foreground">{t("Select chat ...")}</span>
       )}
       <ChevronsUpDown className="opacity-50" />
     </Button>
@@ -81,24 +82,24 @@ export default function ChatSelect({ disabled }: { disabled: boolean }) {
     <Command shouldFilter={false} className="rounded-none">
       <div className="flex w-full border-b bg-muted/30">
         <TooltipWrapper
-          content={archived ? "Show main chats" : "Show archived chats"}
+          content={archived ? t("Show main chats") : t("Show archived chats")}
         >
           <Toggle
             className="h-10 shrink-0 rounded-none border-r px-3"
             pressed={archived}
             onPressedChange={setArchived}
-            aria-label={archived ? "Show main chats" : "Show archived chats"}
+            aria-label={archived ? t("Show main chats") : t("Show archived chats")}
           >
             {archived ? <Archive /> : <List />}
           </Toggle>
         </TooltipWrapper>
-        <TooltipWrapper content="Open Saved Messages">
+        <TooltipWrapper content={t("Open Saved Messages")}>
           <Button
             type="button"
             variant="ghost"
             size="icon"
             className="h-10 w-10 shrink-0 rounded-none border-r"
-            aria-label="Open Saved Messages"
+            aria-label={t("Open Saved Messages")}
             onClick={() => {
               handleSavedMessages();
               setOpen(false);
@@ -109,7 +110,7 @@ export default function ChatSelect({ disabled }: { disabled: boolean }) {
         </TooltipWrapper>
         <div className="min-w-0 flex-1">
           <CommandInput
-            placeholder="Search chat..."
+            placeholder={t("Search chat...")}
             className="h-10"
             value={search}
             onValueChange={setSearch}
@@ -128,7 +129,7 @@ export default function ChatSelect({ disabled }: { disabled: boolean }) {
           </CommandLoading>
         )}
         <CommandEmpty>
-          {!isLoading && chats.length === 0 && "No chat found."}
+          {!isLoading && chats.length === 0 && t("No chat found.")}
         </CommandEmpty>
         <CommandGroup>
           {chats.map((chat) => (
@@ -164,7 +165,7 @@ export default function ChatSelect({ disabled }: { disabled: boolean }) {
                     {(chat.name ?? "").length > 0 ? chat.name : chat.id}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {chat.type} • {chat.unreadCount ?? 0} unread
+                    {chat.type} • {chat.unreadCount ?? 0} {t("unread")}
                   </span>
                 </div>
               </div>

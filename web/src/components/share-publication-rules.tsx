@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 
 import useSWR from "swr";
 import { useState } from "react";
@@ -38,7 +39,7 @@ export function SharePublicationRules() {
     },
   );
   const policy = data ?? DEFAULT_SHARE_PUBLICATION_POLICY;
-  const statusLabel = error ? "Policy unavailable" : "Synced policy";
+  const statusLabel = error ? t("Policy unavailable") : t("Synced policy");
 
   if (!canLoadPolicy) {
     return null;
@@ -64,7 +65,7 @@ export function SharePublicationRules() {
                   >
                     {statusLabel}
                   </Badge>
-                  <span className="font-semibold">Sharing rules</span>
+                  <span className="font-semibold">{t("Sharing rules")}</span>
                   {isLoading && shareEnabled && (
                     <Loader2 className="size-4 animate-spin text-muted-foreground" />
                   )}
@@ -80,7 +81,7 @@ export function SharePublicationRules() {
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8 shrink-0"
-                aria-label="Expand sharing rules"
+                aria-label={t("Expand sharing rules")}
                 onClick={(event) => {
                   event.stopPropagation();
                   setIsCollapsed(false);
@@ -99,7 +100,7 @@ export function SharePublicationRules() {
     <section className="flex flex-col gap-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h2 className="text-xl font-semibold">Sharing rules</h2>
+          <h2 className="text-xl font-semibold">{t("Sharing rules")}</h2>
           <p className="max-w-2xl text-sm text-muted-foreground">
             These limits and categories are fetched from telegram-seed and are
             enforced again when a resource is published.
@@ -116,7 +117,7 @@ export function SharePublicationRules() {
             variant="ghost"
             size="icon"
             className="h-8 w-8 shrink-0"
-            aria-label="Collapse sharing rules"
+            aria-label={t("Collapse sharing rules")}
             onClick={() => setIsCollapsed(true)}
           >
             <ChevronUp />
@@ -127,28 +128,24 @@ export function SharePublicationRules() {
       {isLoading && shareEnabled ? (
         <Card>
           <CardContent className="flex min-h-28 items-center justify-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="animate-spin" />
-            Loading platform policy
-          </CardContent>
+            <Loader2 className="animate-spin" />{t("Loading platform policy")}</CardContent>
         </Card>
       ) : (
         <div className="grid gap-3 lg:grid-cols-[0.9fr_1.1fr]">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <Tags aria-hidden="true" className="size-4" />
-                Categories
-              </CardTitle>
+                <Tags aria-hidden="true" className="size-4" />{t("Categories")}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               <div className="grid gap-3 sm:grid-cols-2">
                 <Fact
-                  label="Default decision"
+                  label={t("Default decision")}
                   value={policy.defaultDecision}
                   tone={policy.defaultDecision === "ALLOW" ? "allow" : "deny"}
                 />
                 <Fact
-                  label="Default category"
+                  label={t("Default category")}
                   value={policy.defaultCategoryId}
                 />
               </div>
@@ -164,13 +161,13 @@ export function SharePublicationRules() {
                         {category.id}
                       </code>
                       {category.id === policy.defaultCategoryId && (
-                        <Badge variant="outline">default</Badge>
+                        <Badge variant="outline">{t("default")}</Badge>
                       )}
                     </div>
                     <p className="text-xs text-muted-foreground">
                       {category.defaultForFileTypes.length > 0
-                        ? `Auto-selected for ${category.defaultForFileTypes.join(", ")}`
-                        : "Manual selection only"}
+                        ? t("Auto-selected for {types}", { types: category.defaultForFileTypes.join(", ") })
+                        : t("Manual selection only")}
                     </p>
                   </div>
                 ))}
@@ -181,9 +178,7 @@ export function SharePublicationRules() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
-                <FileSliders aria-hidden="true" className="size-4" />
-                Ordered rules
-              </CardTitle>
+                <FileSliders aria-hidden="true" className="size-4" />{t("Ordered rules")}</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-3">
               {error && (
@@ -206,9 +201,7 @@ export function SharePublicationRules() {
                 type="button"
                 className="mt-1 w-fit text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
                 onClick={() => void mutate()}
-              >
-                Refresh rules
-              </button>
+              >{t("Refresh rules")}</button>
             </CardContent>
           </Card>
         </div>
@@ -289,17 +282,17 @@ function RuleRow({ rule, index }: { rule: SharePolicyRule; index: number }) {
 
 function describeMatch(match: SharePolicyRule["match"]): string[] {
   const conditions = [
-    ...(match.fileTypes?.map((value) => `type: ${value}`) ?? []),
-    ...(match.mimeTypes?.map((value) => `mime: ${value}`) ?? []),
-    ...(match.mimeTypePrefixes?.map((value) => `mime starts ${value}`) ?? []),
+    ...(match.fileTypes?.map((value) => t("type: {value}", { value })) ?? []),
+    ...(match.mimeTypes?.map((value) => t("mime: {value}", { value })) ?? []),
+    ...(match.mimeTypePrefixes?.map((value) => t("mime starts {value}", { value })) ?? []),
     ...(match.minFileSizeBytes === undefined
       ? []
-      : [`size >= ${formatBytes(match.minFileSizeBytes)}`]),
+      : [t("size >= {size}", { size: formatBytes(match.minFileSizeBytes) })]),
     ...(match.maxFileSizeBytes === undefined
       ? []
-      : [`size <= ${formatBytes(match.maxFileSizeBytes)}`]),
+      : [t("size <= {size}", { size: formatBytes(match.maxFileSizeBytes) })]),
   ];
-  return conditions.length > 0 ? conditions : ["all files"];
+  return conditions.length > 0 ? conditions : [t("all files")];
 }
 
 function formatBytes(bytes: number): string {

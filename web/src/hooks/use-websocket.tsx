@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 
 import {
   createContext,
@@ -111,11 +112,11 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({
   }, [readyState]);
 
   const connectionStatus = {
-    [ReadyState.CONNECTING]: "Connecting",
-    [ReadyState.OPEN]: "Open",
-    [ReadyState.CLOSING]: "Closing",
-    [ReadyState.CLOSED]: "Closed",
-    [ReadyState.UNINSTANTIATED]: "Uninstantiated",
+    [ReadyState.CONNECTING]: t("Connecting"),
+    [ReadyState.OPEN]: t("Open"),
+    [ReadyState.CLOSING]: t("Closing"),
+    [ReadyState.CLOSED]: t("Closed"),
+    [ReadyState.UNINSTANTIATED]: t("Uninstantiated"),
   }[readyState];
 
   useEffect(() => {

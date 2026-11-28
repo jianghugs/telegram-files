@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import { type TelegramFile } from "@/lib/types";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -85,7 +86,7 @@ const LOAD_SPEED_IDLE_TIMEOUT_MS = 1500;
 
 const VideoErrorFallback = ({
   className = "",
-  message = "Video loading failed!",
+  message = t("Video loading failed!"),
 }) => (
   <div
     className={cn(
@@ -96,7 +97,7 @@ const VideoErrorFallback = ({
     <div className="mb-3 rounded-full bg-white/10 p-3">
       <VideoOff className="h-7 w-7 text-white/70" />
     </div>
-    <p className="text-sm font-medium text-white">Video unavailable</p>
+    <p className="text-sm font-medium text-white">{t("Video unavailable")}</p>
     <p className="mt-1 max-w-sm text-sm text-white/60">{message}</p>
   </div>
 );
@@ -750,26 +751,26 @@ const FileVideo = ({
       mimeType: mimeType,
     });
     // Set a user-friendly error message based on the error code
-    let message = "Video loading failed";
+    let message = t("Video loading failed");
     if (videoElement.error) {
       switch (videoElement.error.code) {
         case 1:
-          message = "Playback aborted";
+          message = t("Playback aborted");
           break;
         case 2:
-          message = "Network error";
+          message = t("Network error");
           break;
         case 3:
-          message = "Decode error";
+          message = t("Decode error");
           break;
         case 4:
-          message = `Unsupported format (${mimeType})`;
+          message = t("Unsupported format ({mimeType})", { mimeType });
           if (BROWSER_LIMITED_FORMATS[mimeType]) {
-            message += ` - ${BROWSER_LIMITED_FORMATS[mimeType]}`;
+            message += ` - ${t(BROWSER_LIMITED_FORMATS[mimeType])}`;
           }
           break;
         default:
-          message = "Unknown error";
+          message = t("Unknown error");
       }
     }
     setErrorMessage(message);
@@ -857,9 +858,7 @@ const FileVideo = ({
         className={cn("h-full w-full bg-black object-contain", className)}
         onTimeUpdate={handleTimeUpdate}
       >
-        <source src={url} type={mimeType} />
-        Your browser does not support this video format
-      </video>
+        <source src={url} type={mimeType} />{t("Your browser does not support this video format")}</video>
 
       {/* Hidden video for preview */}
       {!isMobile && (
@@ -880,7 +879,7 @@ const FileVideo = ({
       {formatWarning && !error && (
         <div className="absolute left-3 right-3 top-3 z-20 flex items-center justify-center gap-2 rounded-md border border-amber-300/30 bg-amber-500/90 px-3 py-2 text-center text-sm font-medium text-amber-950 shadow-lg backdrop-blur-md">
           <AlertTriangle className="h-4 w-4 flex-shrink-0" />
-          <span>{formatWarning}</span>
+          <span>{t(formatWarning)}</span>
         </div>
       )}
 
@@ -902,7 +901,7 @@ const FileVideo = ({
                   formatWarning ? "top-16 sm:top-16" : "top-3 sm:top-5",
                 )}
               >
-                <span className="text-white/60">Loading</span>{" "}
+                <span className="text-white/60">{t("Loading")}</span>{" "}
                 {formatLoadingSpeed(loadingSpeed)}
                 <span className="ml-2 text-white/50">
                   {Math.floor(loadedPercent)}%

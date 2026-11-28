@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 import React, {
   useCallback,
   useEffect,
@@ -41,59 +42,59 @@ import { nextSelection } from "@/lib/range-selection";
 const COLUMNS: Column[] = [
   {
     id: "content",
-    label: "Content",
+    label: t("Content"),
     isVisible: true,
     className: "text-center",
   },
-  { id: "type", label: "Type", isVisible: true, className: "w-16 text-center" },
+  { id: "type", label: t("Type"), isVisible: true, className: "w-16 text-center" },
   {
     id: "size",
-    label: "Size",
+    label: t("Size"),
     isVisible: true,
     className: "w-20 text-center",
   },
   {
     id: "source",
-    label: "Source",
+    label: t("Source"),
     isVisible: true,
     className: "w-20 text-center",
-    tooltip: "The file's original source and how it was downloaded",
+    tooltip: t("The file's original source and how it was downloaded"),
   },
   {
     id: "sharing",
-    label: "Sharing",
+    label: t("Sharing"),
     isVisible: true,
     className: "w-20 text-center",
-    tooltip: "The file's resource sharing and publication status",
+    tooltip: t("The file's resource sharing and publication status"),
   },
   {
     id: "seeding",
-    label: "Seeding",
+    label: t("Seeding"),
     isVisible: true,
     className: "w-40 text-center",
-    tooltip: "qBittorrent seeding status, traffic speeds, share ratio and uploaded total",
+    tooltip: t("qBittorrent seeding status, traffic speeds, share ratio and uploaded total"),
   },
   {
     id: "status",
-    label: "Status",
+    label: t("Status"),
     isVisible: true,
     className: "w-32 text-center",
   },
   {
     id: "tags",
-    label: "Tags",
+    label: t("Tags"),
     isVisible: false,
     className: "w-32",
   },
   {
     id: "extra",
-    label: "Extra",
+    label: t("Extra"),
     isVisible: true,
     className: "flex-1 max-w-44 overflow-hidden lg:max-w-none",
   },
   {
     id: "actions",
-    label: "Actions",
+    label: t("Actions"),
     isVisible: true,
     className: "w-36 min-w-36 text-center",
   },
@@ -279,9 +280,7 @@ export function FileTable({
                 window.history.back();
               }}
             >
-              <SquareChevronLeft className="h-4 w-4" />
-              Back
-            </Button>
+              <SquareChevronLeft className="h-4 w-4" />{t("Back")}</Button>
           )}
           {link ? (
             <Badge variant="outline" className="flex h-full bg-accent">
@@ -386,7 +385,7 @@ export function FileTable({
                 opacityBase={0.1}
                 opacityMid={0.4}
                 opacityPeak={0.95}
-                ariaLabel="Loading files"
+                ariaLabel={t("Loading files")}
               />
             </div>
           )}

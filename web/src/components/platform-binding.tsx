@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 
 import {
   Activity,
@@ -155,7 +156,7 @@ export function PlatformBinding() {
       <Card>
         <CardContent className="flex min-h-80 items-center justify-center p-6">
           <LoaderCircle className="animate-spin text-muted-foreground" />
-          <span className="sr-only">Loading platform binding</span>
+          <span className="sr-only">{t("Loading platform binding")}</span>
         </CardContent>
       </Card>
     );
@@ -227,13 +228,10 @@ function AuthorizeCard({
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-2">
             <Badge variant="secondary" className="w-fit gap-1.5 px-2 py-1">
-              <Cloud data-icon="inline-start" size={16} />
-              Unbound
-            </Badge>
-            <CardTitle className="text-2xl">Connect this node</CardTitle>
+              <Cloud data-icon="inline-start" size={16} />{t("Unbound")}</Badge>
+            <CardTitle className="text-2xl">{t("Connect this node")}</CardTitle>
             <CardDescription className="max-w-xl">
-              Authorize this installation from Telegram Seed. Credentials stay
-              encrypted on this machine and can be revoked independently.
+              {t("Authorize this installation from Telegram Seed. Credentials stay encrypted on this machine and can be revoked independently.")}
             </CardDescription>
           </div>
           <ShieldCheck className="text-muted-foreground" aria-hidden="true" />
@@ -245,7 +243,7 @@ function AuthorizeCard({
           onSubmit={onSubmit}
           className="flex flex-col gap-2"
         >
-          <Label htmlFor="node-name">Node name</Label>
+          <Label htmlFor="node-name">{t("Node name")}</Label>
           <Input
             id="node-name"
             value={nodeName}
@@ -255,13 +253,11 @@ function AuthorizeCard({
             onChange={(event) => setNodeName(event.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            Use a name that makes this machine easy to recognize in your device
-            list.
+            {t("Use a name that makes this machine easy to recognize in your device list.")}
           </p>
           {terminalStates.has(status) && (
             <p className="mt-2 text-sm text-muted-foreground">
-              The previous authorization was {status}. Start a new request when
-              ready.
+              {t("The previous authorization was {status}. Start a new request when ready.", { status })}
             </p>
           )}
         </form>
@@ -277,7 +273,7 @@ function AuthorizeCard({
           ) : (
             <ArrowUpRight data-icon="inline-start" />
           )}
-          Start authorization
+          {t("Start authorization")}
         </Button>
       </CardFooter>
     </Card>
@@ -305,22 +301,17 @@ function PendingCard({
     <Card>
       <CardHeader>
         <Badge variant="secondary" className="w-fit gap-1.5 px-2 py-1">
-          <Activity data-icon="inline-start" size={16} />
-          Waiting for approval
-        </Badge>
-        <CardTitle className="text-2xl">Approve in Telegram Seed</CardTitle>
+          <Activity data-icon="inline-start" size={16} />{t("Waiting for approval")}</Badge>
+        <CardTitle className="text-2xl">{t("Approve in Telegram Seed")}</CardTitle>
         <CardDescription>
-          Scan the code or open the approval link, then confirm the node name
-          and scopes.
+          {t("Scan the code or open the approval link, then confirm the node name and scopes.")}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6 md:grid-cols-[12rem_1fr] md:items-center">
         <BindingQrCode value={status.verificationUriComplete} />
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
-              User code
-            </span>
+            <span className="text-xs font-medium uppercase tracking-widest text-muted-foreground">{t("User code")}</span>
             <div className="flex flex-wrap items-center gap-2">
               <code className="rounded-md border bg-muted px-3 py-2 text-xl font-semibold tracking-widest">
                 {status.userCode}
@@ -329,7 +320,7 @@ function PendingCard({
                 type="button"
                 size="icon"
                 variant="outline"
-                aria-label="Copy user code"
+                aria-label={t("Copy user code")}
                 onClick={() =>
                   void navigator.clipboard.writeText(status.userCode ?? "")
                 }
@@ -340,7 +331,7 @@ function PendingCard({
           </div>
           <div className="flex flex-col gap-2">
             <div className="flex justify-between gap-4 text-xs text-muted-foreground">
-              <span>Authorization window</span>
+              <span>{t("Authorization window")}</span>
               <span>{formatRemaining(remaining)}</span>
             </div>
             <Progress value={progress} />
@@ -352,26 +343,20 @@ function PendingCard({
                 target="_blank"
                 rel="noreferrer"
               >
-                <ArrowUpRight data-icon="inline-start" />
-                Open approval page
-              </a>
+                <ArrowUpRight data-icon="inline-start" />{t("Open approval page")}</a>
             </Button>
           )}
         </div>
       </CardContent>
       <CardFooter className="justify-between gap-3 border-t pt-6">
         <Button type="button" variant="ghost" onClick={onRefresh}>
-          <RefreshCw data-icon="inline-start" />
-          Check now
-        </Button>
+          <RefreshCw data-icon="inline-start" />{t("Check now")}</Button>
         <Button
           type="button"
           variant="outline"
           disabled={isMutating}
           onClick={onCancel}
-        >
-          Cancel
-        </Button>
+        >{t("Cancel")}</Button>
       </CardFooter>
     </Card>
   );
@@ -404,9 +389,7 @@ function BoundCard({
           <div className="flex items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">
               <Badge className="w-fit py-1 px-2 gap-1.5">
-                <CheckCircle2 data-icon="inline-start" size={16} />
-                Bound
-              </Badge>
+                <CheckCircle2 data-icon="inline-start" size={16} />{t("Bound")}</Badge>
               <span className="font-semibold">{status.nodeName}</span>
               <span className="font-mono text-xs text-muted-foreground hidden sm:inline">
                 {shortId(status.nodeId)}
@@ -439,13 +422,9 @@ function BoundCard({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-2">
             <Badge className="w-fit py-1 px-2 gap-1.5">
-              <CheckCircle2 data-icon="inline-start" size={16} />
-              Bound
-            </Badge>
+              <CheckCircle2 data-icon="inline-start" size={16} />{t("Bound")}</Badge>
             <CardTitle className="text-2xl">{status.nodeName}</CardTitle>
-            <CardDescription>
-              This node has its own credential family and heartbeat identity.
-            </CardDescription>
+            <CardDescription>{t("This node has its own credential family and heartbeat identity.")}</CardDescription>
           </div>
           <div className="flex items-start gap-4">
             <span className="font-mono text-xs text-muted-foreground mt-2">
@@ -465,13 +444,13 @@ function BoundCard({
       </CardHeader>
       <CardContent className="flex flex-col gap-6">
         <div className="grid gap-4 sm:grid-cols-3">
-          <Fact label="Platform" value={hostOf(status.platformUrl)} />
+          <Fact label={t("Platform")} value={hostOf(status.platformUrl)} />
           <Fact
-            label="Last heartbeat"
+            label={t("Last heartbeat")}
             value={formatRelative(status.lastHeartbeatAt)}
           />
           <Fact
-            label="Access rotates"
+            label={t("Access rotates")}
             value={formatRelative(status.tokenExpireAt)}
           />
         </div>
@@ -481,7 +460,7 @@ function BoundCard({
           onSubmit={onRename}
           className="flex flex-col gap-2"
         >
-          <Label htmlFor="bound-node-name">Node name</Label>
+          <Label htmlFor="bound-node-name">{t("Node name")}</Label>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Input
               id="bound-node-name"
@@ -498,9 +477,7 @@ function BoundCard({
                 !nodeName.trim() ||
                 nodeName.trim() === status.nodeName
               }
-            >
-              Save name
-            </Button>
+            >{t("Save name")}</Button>
           </div>
         </form>
       </CardContent>
@@ -516,7 +493,7 @@ function BoundCard({
           ) : (
             <Unlink data-icon="inline-start" />
           )}
-          Unbind this node
+          {t("Unbind this node")}
         </Button>
       </CardFooter>
     </Card>

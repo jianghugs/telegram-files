@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { createContext, useContext, useMemo, useState } from "react";
@@ -69,7 +70,7 @@ export const TelegramChatProvider: React.FC<TelegramChatProviderProps> = ({
     }
     const chat = chats?.find((c) => c.id === newChatId);
     if (!chat) {
-      toast({ variant: "error", description: "Failed to switch chat" });
+      toast({ variant: "error", description: t("Failed to switch chat") });
       return;
     }
     router.push(`/accounts?id=${accountId}&chatId=${newChatId}`);

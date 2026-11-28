@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 import React, { createContext, type ReactNode, useContext } from "react";
 import useSWR from "swr";
 import { type SettingKey, SettingKeys, type Settings } from "@/lib/types";
@@ -52,7 +53,7 @@ export const SettingsProvider: React.FC<SettingsProviderProps> = ({
       // @ts-expect-error
       await mutate((current) => ({ ...current, ...updates }), false);
     }
-    toast({ variant: "success", description: "Settings updated" });
+    toast({ variant: "success", description: t("Settings updated") });
   };
 
   const setSetting = async (key: SettingKey, value: string) => {

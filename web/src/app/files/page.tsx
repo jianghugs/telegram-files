@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 import Files from "@/components/files";
 import { Card, CardContent } from "@/components/ui/card";
 import ThemeToggleButton from "@/components/theme-toggle-button";
@@ -15,7 +16,7 @@ export default function AccountPage() {
               <PlatformTelegramIcon className="size-6" />
             </Link>
 
-            <h3 className="text-lg font-semibold">Telegram Files Manager</h3>
+            <h3 className="text-lg font-semibold">{t("Telegram Files Manager")}</h3>
 
             <ThemeToggleButton />
           </div>

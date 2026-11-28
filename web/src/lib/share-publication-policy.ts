@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import type { TelegramFile } from "@/lib/types";
 
 export type SharePolicyCategory = {
@@ -30,12 +31,12 @@ export const DEFAULT_SHARE_PUBLICATION_POLICY: SharePublicationPolicy = {
   defaultDecision: "ALLOW",
   defaultCategoryId: "file",
   categories: [
-    { id: "file", label: "File", defaultForFileTypes: ["file"] },
-    { id: "video", label: "Video", defaultForFileTypes: ["video"] },
-    { id: "audio", label: "Audio", defaultForFileTypes: ["audio"] },
-    { id: "archive", label: "Archive", defaultForFileTypes: [] },
-    { id: "document", label: "Document", defaultForFileTypes: [] },
-    { id: "other", label: "Other", defaultForFileTypes: [] },
+    { id: "file", label: t("File"), defaultForFileTypes: ["file"] },
+    { id: "video", label: t("Video"), defaultForFileTypes: ["video"] },
+    { id: "audio", label: t("Audio"), defaultForFileTypes: ["audio"] },
+    { id: "archive", label: t("Archive"), defaultForFileTypes: [] },
+    { id: "document", label: t("Document"), defaultForFileTypes: [] },
+    { id: "other", label: t("Other"), defaultForFileTypes: [] },
   ],
   shareRules: [
     {

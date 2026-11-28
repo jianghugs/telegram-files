@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import {
   Select,
   SelectContent,
@@ -82,13 +83,13 @@ export default function FileTypeFilter({
 
   return (
     <div className="space-y-2">
-      <Label>Type</Label>
+      <Label>{t("Type")}</Label>
       <Select value={localType} onValueChange={handleTypeChange}>
         <SelectTrigger>
-          <SelectValue placeholder="File type" />
+          <SelectValue placeholder={t("File type")} />
         </SelectTrigger>
         <SelectContent>
-          {offline && <SelectItem value="all">All Files</SelectItem>}
+          {offline && <SelectItem value="all">{t("All Files")}</SelectItem>}
           <FileTypeSelectItem
             value="media"
             counts={counts}

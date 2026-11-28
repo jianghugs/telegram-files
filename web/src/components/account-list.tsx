@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import { type TelegramAccount } from "@/lib/types";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -64,9 +65,7 @@ export function AccountList({ accounts, onSelectAccount }: AccountListProps) {
                 )}
                 {account.status === "inactive" && (
                   <AccountDialog>
-                    <Button variant="outline" size="sm">
-                      Activate
-                    </Button>
+                    <Button variant="outline" size="sm">{t("Activate")}</Button>
                   </AccountDialog>
                 )}
               </div>

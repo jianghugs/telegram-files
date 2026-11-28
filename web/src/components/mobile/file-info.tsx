@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import type { TelegramFile } from "@/lib/types";
 import { useFileSpeed } from "@/hooks/use-file-speed";
 import {
@@ -98,7 +99,7 @@ export default function FileInfo({
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Type className="h-4 w-4" />
-                    <span>Type</span>
+                    <span>{t("Type")}</span>
                   </div>
                   <Badge variant="secondary" className="text-xs">
                     {file.type}
@@ -108,7 +109,7 @@ export default function FileInfo({
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <HardDrive className="h-4 w-4" />
-                    <span>Size</span>
+                    <span>{t("Size")}</span>
                   </div>
                   <Badge variant="secondary" className="text-xs">
                     {prettyBytes(file.size)}
@@ -118,7 +119,7 @@ export default function FileInfo({
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Calendar className="h-4 w-4" />
-                    <span>Received At</span>
+                    <span>{t("Received At")}</span>
                   </div>
                   <Badge variant="secondary" className="text-xs">
                     {formatDistanceToNow(new Date(file.date * 1000), {
@@ -130,7 +131,7 @@ export default function FileInfo({
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Download className="h-4 w-4" />
-                    <span>Downloaded Size</span>
+                    <span>{t("Downloaded Size")}</span>
                   </div>
                   <Badge variant="secondary" className="text-xs">
                     {prettyBytes(file.downloadedSize)}
@@ -141,7 +142,7 @@ export default function FileInfo({
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <Clock10 className="h-4 w-4" />
-                      <span>Download At</span>
+                      <span>{t("Download At")}</span>
                     </div>
                     <Badge variant="secondary" className="text-xs">
                       {formatDistanceToNow(new Date(file.startDate), {
@@ -155,7 +156,7 @@ export default function FileInfo({
                   <div className="space-y-2">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                       <ClockArrowDown className="h-4 w-4" />
-                      <span>Completion At</span>
+                      <span>{t("Completion At")}</span>
                     </div>
                     <Badge variant="secondary" className="text-xs">
                       {formatDistanceToNow(new Date(file.completionDate), {
@@ -175,7 +176,7 @@ export default function FileInfo({
           (file.type === "video" || file.type === "photo") && (
             <Button className="w-full" onClick={onView}>
               <View className="h-4 w-4" />
-              <span>View</span>
+              <span>{t("View")}</span>
             </Button>
           )}
         <MobileFileControl file={file} />

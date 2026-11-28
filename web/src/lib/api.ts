@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import { env } from "@/env";
 import { browserWriteHeaders, isSessionTerminal } from "@/lib/security";
 
@@ -96,7 +97,7 @@ export async function request<T = any>(
   }
   if (!responseText) {
     if (!response.ok) {
-      throw new HttpError(response.status, "Request failed");
+      throw new HttpError(response.status, t("Request failed"));
     }
     return undefined as T;
   }
@@ -112,7 +113,7 @@ export async function request<T = any>(
       response.status,
       typeof error === "string"
         ? error
-        : (error?.message ?? `Request failed with status ${response.status}`),
+        : (error?.message ?? t("Request failed with status {status}", { status: response.status })),
       typeof error === "object" ? error?.code : undefined,
     );
   }
@@ -145,7 +146,7 @@ export class RequestParsedError extends Error {
   responseText: string;
 
   constructor(responseText: string) {
-    super("Parse JSON Error");
+    super(t("Parse JSON Error"));
     this.responseText = responseText;
   }
 }

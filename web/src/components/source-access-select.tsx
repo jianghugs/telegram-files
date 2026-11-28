@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
@@ -21,21 +22,18 @@ const ACCESS_SCOPE_OPTIONS: ReadonlyArray<{
 }> = [
   {
     value: "OWNER_ONLY",
-    label: "Owner node only",
-    description:
-      "Only the node that published this source may fetch the file from Telegram. Best for private chats, groups, and channels; no other node receives the message locator.",
+    label: t("Owner node only"),
+    description: t("Only the node that published this source may fetch the file from Telegram. Best for private chats, groups, and channels; no other node receives the message locator."),
   },
   {
     value: "MEMBER_ACCESS",
-    label: "Members with independent proof",
-    description:
-      "Another node may fetch the file only after it independently proves access to the same Telegram source. Belonging to the same user or merely being signed in is not sufficient.",
+    label: t("Members with independent proof"),
+    description: t("Another node may fetch the file only after it independently proves access to the same Telegram source. Belonging to the same user or merely being signed in is not sufficient."),
   },
   {
     value: "PUBLIC",
-    label: "Public Telegram message",
-    description:
-      "Eligible nodes may fetch the file from the public t.me message URL you provide. Use this only when the message is accessible without joining a group or granting additional access.",
+    label: t("Public Telegram message"),
+    description: t("Eligible nodes may fetch the file from the public t.me message URL you provide. Use this only when the message is accessible without joining a group or granting additional access."),
   },
 ];
 

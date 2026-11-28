@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 const SHARE_ERROR_MESSAGES: Record<string, string> = {
   PLATFORM_ACCESS_BLOCKED:
     "The platform is behind an interactive access gateway. Allow machine access to /api/v1 or configure a service-token policy.",
@@ -11,6 +12,8 @@ const SHARE_ERROR_MESSAGES: Record<string, string> = {
 };
 
 export function describeShareError(code: string | null): string {
-  if (!code) return "Platform synchronization failed without a stable error code.";
-  return SHARE_ERROR_MESSAGES[code] ?? `Platform synchronization failed (${code}).`;
+  if (!code) return t("Platform synchronization failed without a stable error code.");
+  const message = SHARE_ERROR_MESSAGES[code];
+  if (message) return t(message);
+  return t("Platform synchronization failed ({code}).", { code });
 }

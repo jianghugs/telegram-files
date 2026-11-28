@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 
 import * as React from "react";
 import { useEffect, useState } from "react";
@@ -38,7 +39,7 @@ export function TagsSelector({
   if (tags.length === 0) {
     return (
       <div className="py-2 text-center text-xs text-muted-foreground">
-        暂无可选标签
+        {t("No available tags")}
       </div>
     );
   }

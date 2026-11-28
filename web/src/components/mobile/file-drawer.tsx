@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import type { TelegramFile } from "@/lib/types";
 import React, { useEffect, useState } from "react";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
@@ -152,7 +153,7 @@ export default function FileDrawer({
         aria-describedby={undefined}
       >
         <VisuallyHidden>
-          <DrawerTitle>File Details</DrawerTitle>
+          <DrawerTitle>{t("File Details")}</DrawerTitle>
         </VisuallyHidden>
         {isLoading && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center">
@@ -163,7 +164,7 @@ export default function FileDrawer({
               opacityBase={0.1}
               opacityMid={0.4}
               opacityPeak={0.95}
-              ariaLabel="Loading file details"
+              ariaLabel={t("Loading file details")}
             />
           </div>
         )}

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { type TelegramFile } from "@/lib/types";
@@ -135,7 +136,7 @@ export default function FilePreview({
           src={src}
           unoptimized={true}
           blurDataURL={`data:image/jpeg;base64,${file.thumbnail}`}
-          alt={file.fileName ?? "File Image"}
+          alt={file.fileName ?? t("File Image")}
           width={calculatedWidth}
           height={calculatedHeight}
           className={imageClasses}

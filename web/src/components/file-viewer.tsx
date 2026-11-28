@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import { type TelegramFile } from "@/lib/types";
 import React, { useEffect, useState } from "react";
 import { Dialog, DialogOverlay, DialogPortal, DialogTitle } from "./ui/dialog";
@@ -124,7 +125,7 @@ export default function FileViewer({
                   <Button
                     variant="ghost"
                     size="icon"
-                    aria-label="Close file preview"
+                    aria-label={t("Close file preview")}
                     onClick={() => onOpenChange(false)}
                     className="rounded-full border border-white/10 bg-white/10 text-white shadow-2xl backdrop-blur-md hover:bg-white/20 hover:text-white [&_svg]:size-5"
                   >
@@ -144,7 +145,7 @@ export default function FileViewer({
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label="Previous file"
+                      aria-label={t("Previous file")}
                       className="h-12 w-12 rounded-full border border-white/10 bg-white/10 text-white opacity-70 shadow-2xl backdrop-blur-md transition hover:bg-white/20 hover:text-white hover:opacity-100 [&_svg]:size-6"
                       onClick={() => handleNavigation(-1)}
                     >
@@ -166,7 +167,7 @@ export default function FileViewer({
                     <Button
                       variant="ghost"
                       size="icon"
-                      aria-label="Next file"
+                      aria-label={t("Next file")}
                       className="h-12 w-12 rounded-full border border-white/10 bg-white/10 text-white opacity-70 shadow-2xl backdrop-blur-md transition hover:bg-white/20 hover:text-white hover:opacity-100 [&_svg]:size-6"
                       onClick={() => handleNavigation(1)}
                     >
@@ -213,7 +214,7 @@ export default function FileViewer({
                 }}
               >
                 <VisuallyHidden>
-                  <DialogTitle>File Viewer</DialogTitle>
+                  <DialogTitle>{t("File Viewer")}</DialogTitle>
                 </VisuallyHidden>
                 {isPlayableVideo ? (
                   <FileVideo
@@ -253,7 +254,7 @@ export default function FileViewer({
                   opacityBase={0.1}
                   opacityMid={0.4}
                   opacityPeak={0.95}
-                  ariaLabel="Loading file preview"
+                  ariaLabel={t("Loading file preview")}
                 />
               </div>
             </div>

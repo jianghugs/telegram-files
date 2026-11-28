@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 
 import { AutomationOverview } from "@/components/automation-overview";
 import { PlatformTelegramIcon } from "@/components/platform-telegram-icon";
@@ -16,16 +17,12 @@ export default function AutomationsPage() {
           <div className="relative flex items-center justify-between gap-4">
             <Button variant="ghost" size="sm" asChild>
               <Link href="/">
-                <ArrowLeft data-icon="inline-start" />
-                Home
-              </Link>
+                <ArrowLeft data-icon="inline-start" />{t("Home")}</Link>
             </Button>
 
             <div className="flex min-w-0 items-center gap-2">
               <PlatformTelegramIcon className="size-6 shrink-0" />
-              <h3 className="truncate text-lg font-semibold">
-                Automation Overview
-              </h3>
+              <h3 className="truncate text-lg font-semibold">{t("Automation Overview")}</h3>
             </div>
 
             <ThemeToggleButton />

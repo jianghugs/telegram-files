@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import useSWR from "swr";
 import { ChevronsLeftRightEllipsis } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -34,19 +35,17 @@ export default function ProxyPing({ accountId }: { accountId: string }) {
           >
             <ChevronsLeftRightEllipsis className="text-muted-foreground" />
             {isLoading && (
-              <span className="h-4 w-14 animate-pulse rounded bg-muted text-transparent">
-                testing
-              </span>
+              <span className="h-4 w-14 animate-pulse rounded bg-muted text-transparent">{t("testing")}</span>
             )}
             {!isLoading && error && (
-              <span className="text-destructive">Failed</span>
+              <span className="text-destructive">{t("Failed")}</span>
             )}
             {!isLoading && data && (
               <span>{(data.ping * 1000).toFixed(0)} ms</span>
             )}
           </Button>
         </TooltipTrigger>
-        <TooltipContent>Click to refresh Telegram API latency</TooltipContent>
+        <TooltipContent>{t("Click to refresh Telegram API latency")}</TooltipContent>
       </Tooltip>
     </TooltipProvider>
   );

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import {
   Select,
   SelectContent,
@@ -23,7 +24,7 @@ export default function AccountSelect({
   return (
     <Select value={accountId} onValueChange={handleAccountChange}>
       <SelectTrigger className="w-full md:w-[200px]">
-        <SelectValue placeholder="Select account ...">
+        <SelectValue placeholder={t("Select account ...")}>
           {account ? (
             <div className="flex items-center gap-2">
               <Avatar className="h-6 w-6">

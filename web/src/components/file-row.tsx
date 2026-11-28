@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import { cn } from "@/lib/utils";
 import { type RowHeight } from "@/components/table-row-height-switch";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -65,7 +66,7 @@ export default function FileRow({
         onClick={onFileClick}
       >
         {file.reactionCount > 0 && (
-          <TooltipWrapper content="Reaction Count">
+          <TooltipWrapper content={t("Reaction Count")}>
             <Badge className="absolute -left-1 -top-1.5 z-10 flex h-6 w-6 items-center justify-center overflow-hidden rounded-full bg-blue-500 text-sm hover:bg-blue-600">
               {file.reactionCount}
             </Badge>

@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 import {
   Dialog,
   DialogContent,
@@ -31,7 +32,7 @@ export default function AccountDeleteDialog({
   const { trigger: triggerDelete, isMutating: isDeleteMutating } =
     useSWRMutation(`/telegram/${telegramId}/delete`, POST, {
       onSuccess: () => {
-        toast({ variant: "success", title: "Account deleted successfully!" });
+        toast({ variant: "success", title: t("Account deleted successfully!") });
         resetAccount();
         // 延迟关闭对话框
         setTimeout(() => {
@@ -65,7 +66,7 @@ export default function AccountDeleteDialog({
         onClick={(e) => e.stopPropagation()}
       >
         <DialogHeader>
-          <DialogTitle>Delete Telegram Account</DialogTitle>
+          <DialogTitle>{t("Delete Telegram Account")}</DialogTitle>
         </DialogHeader>
         <DialogDescription>
           Are you sure you want to delete your account? This action is
@@ -83,9 +84,7 @@ export default function AccountDeleteDialog({
             variant="outline"
             onClick={() => setOpen(false)}
             disabled={debounceIsDeleteMutating}
-          >
-            Cancel
-          </Button>
+          >{t("Cancel")}</Button>
         </div>
       </DialogContent>
     </Dialog>

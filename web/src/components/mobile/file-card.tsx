@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import type { TelegramFile } from "@/lib/types";
 import { useFileSpeed } from "@/hooks/use-file-speed";
 import { Card, CardContent } from "@/components/ui/card";
@@ -64,7 +65,7 @@ export function FileCard({
           )}
         >
           {file.reactionCount > 0 && (
-            <TooltipWrapper content="Reaction Count">
+            <TooltipWrapper content={t("Reaction Count")}>
               <Badge
                 className={cn(
                   "absolute z-30 flex h-6 w-6 items-center justify-center rounded-full bg-blue-500 text-xs hover:bg-blue-600",

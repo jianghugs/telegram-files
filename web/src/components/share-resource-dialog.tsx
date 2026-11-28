@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -115,7 +116,7 @@ export function ShareResourceDialog({
     } catch (error) {
       toast({
         variant: "error",
-        title: "Publication failed",
+        title: t("Publication failed"),
         description:
           error instanceof Error
             ? error.message
@@ -137,9 +138,7 @@ export function ShareResourceDialog({
             width={20}
             height={20}
             className="size-5 rounded-full bg-white"
-          />
-          Index publication
-        </div>
+          />{t("Index publication")}</div>
 
         <form
           className="flex min-h-0 flex-col overflow-hidden"
@@ -150,7 +149,7 @@ export function ShareResourceDialog({
         >
           <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-6 py-5">
             <DialogHeader className="gap-2">
-              <DialogTitle>Share metadata, keep the locator local.</DialogTitle>
+              <DialogTitle>{t("Share metadata, keep the locator local.")}</DialogTitle>
               <DialogDescription>
                 The platform receives an opaque capability and safe file
                 metadata. Chat ID, message ID, account identity, and local paths
@@ -160,7 +159,7 @@ export function ShareResourceDialog({
 
             <div className="grid gap-4 md:grid-cols-2">
               <label className="flex flex-col gap-2 md:col-span-2">
-                <span className="text-sm font-medium">Title</span>
+                <span className="text-sm font-medium">{t("Title")}</span>
                 <Input
                   value={title}
                   maxLength={255}
@@ -169,7 +168,7 @@ export function ShareResourceDialog({
                 />
               </label>
               <label className="flex flex-col gap-2 md:col-span-2">
-                <span className="text-sm font-medium">Description</span>
+                <span className="text-sm font-medium">{t("Description")}</span>
                 <Textarea
                   value={description}
                   maxLength={4096}
@@ -178,15 +177,15 @@ export function ShareResourceDialog({
                 />
               </label>
               <label className="flex flex-col gap-2">
-                <span className="text-sm font-medium">Tags</span>
+                <span className="text-sm font-medium">{t("Tags")}</span>
                 <Input
                   value={tags}
-                  placeholder="document, archive"
+                  placeholder={t("document, archive")}
                   onChange={(event) => setTags(event.target.value)}
                 />
               </label>
               <label className="flex flex-col gap-2">
-                <span className="text-sm font-medium">Category</span>
+                <span className="text-sm font-medium">{t("Category")}</span>
                 <Select
                   value={category}
                   onValueChange={setCategory}
@@ -206,7 +205,7 @@ export function ShareResourceDialog({
                 </Select>
               </label>
               <div className="flex flex-col gap-2 md:col-span-2">
-                <Label htmlFor={`scope-${file.uniqueId}`}>Source access</Label>
+                <Label htmlFor={`scope-${file.uniqueId}`}>{t("Source access")}</Label>
                 <SourceAccessSelect
                   id={`scope-${file.uniqueId}`}
                   value={scope}
@@ -215,14 +214,12 @@ export function ShareResourceDialog({
               </div>
               {scope === "PUBLIC" && (
                 <label className="flex flex-col gap-2 md:col-span-2">
-                  <span className="text-sm font-medium">
-                    Public Telegram message URL
-                  </span>
+                  <span className="text-sm font-medium">{t("Public Telegram message URL")}</span>
                   <Input
                     type="url"
                     value={publicMessageUrl}
                     required
-                    placeholder="https://t.me/channel/42"
+                    placeholder={t("https://t.me/channel/42")}
                     onChange={(event) =>
                       setPublicMessageUrl(event.target.value)
                     }
@@ -247,9 +244,7 @@ export function ShareResourceDialog({
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-            >
-              Cancel
-            </Button>
+            >{t("Cancel")}</Button>
             <Button
               type="submit"
               disabled={

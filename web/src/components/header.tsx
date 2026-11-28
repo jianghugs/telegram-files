@@ -22,6 +22,8 @@ import useIsMobile from "@/hooks/use-is-mobile";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import ThemeToggleButton from "@/components/theme-toggle-button";
+import LanguageToggleButton from "@/components/language-toggle-button";
+import { useI18n } from "@/lib/i18n";
 import AccountSelect from "@/components/account-select";
 import { useSearchParams } from "next/navigation";
 import { useSettings } from "@/hooks/use-settings";
@@ -38,6 +40,7 @@ export function Header() {
   const { settings } = useSettings();
   const isMobile = useIsMobile();
   const [showMore, setShowMore] = useState(false);
+  const { t } = useI18n();
   const searchParams = useSearchParams();
   const messageThreadId = searchParams.get("messageThreadId");
 
@@ -65,7 +68,7 @@ export function Header() {
 
           <div className="flex items-center gap-2">
             {accountDownloadSpeed !== 0 && (
-              <TooltipWrapper content="Current account download speed">
+              <TooltipWrapper content={t("Current account download speed")}>
                 <div className="flex items-center gap-2 overflow-hidden text-sm text-muted-foreground">
                   <span className="flex-1 text-nowrap">
                     {`${prettyBytes(accountDownloadSpeed, { bits: settings?.speedUnits === "bits" })}/s`}
@@ -79,8 +82,8 @@ export function Header() {
               <TooltipWrapper
                 content={
                   connectionStatus === "Open"
-                    ? "Live updates connected"
-                    : "Live updates disconnected — click to reconnect"
+                    ? t("Live updates connected")
+                    : t("Live updates disconnected — click to reconnect")
                 }
               >
                 <Badge
@@ -94,7 +97,7 @@ export function Header() {
                   tabIndex={connectionStatus !== "Open" ? 0 : undefined}
                   aria-label={
                     connectionStatus !== "Open"
-                      ? "Reconnect live updates"
+                      ? t("Reconnect live updates")
                       : undefined
                   }
                   onClick={connectionStatus !== "Open" ? reconnect : undefined}
@@ -120,7 +123,7 @@ export function Header() {
             )}
 
             {telegramConnectionState && telegramConnectionState !== "ready" && (
-              <TooltipWrapper content="Telegram connection state">
+              <TooltipWrapper content={t("Telegram connection state")}>
                 <Badge variant="secondary">
                   <UnplugIcon className="mr-1 h-4 w-4" />
                   Telegram: {telegramConnectionState}
@@ -129,6 +132,8 @@ export function Header() {
             )}
 
             <ThemeToggleButton />
+
+            <LanguageToggleButton />
 
             <PlatformBindingShortcut />
 

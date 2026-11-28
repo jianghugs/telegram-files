@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import {
   Dialog,
   DialogContent,
@@ -74,7 +75,7 @@ export default function ProxysDialog({
         aria-describedby={undefined}
       >
         <VisuallyHidden>
-          <DialogTitle>Proxys</DialogTitle>
+          <DialogTitle>{t("Proxys")}</DialogTitle>
         </VisuallyHidden>
         <div className="mt-3">
           <Proxys telegramId={telegramId} {...proxyProps} />

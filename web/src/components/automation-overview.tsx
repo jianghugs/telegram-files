@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -61,21 +62,15 @@ function AutomationBadges({ item }: { item: AutomationChatOverview }) {
     <div className="flex flex-wrap gap-2">
       {item.auto.preload.enabled && (
         <Badge variant="secondary">
-          <PackageSearch data-icon="inline-start" />
-          Preload
-        </Badge>
+          <PackageSearch data-icon="inline-start" />{t("Preload")}</Badge>
       )}
       {item.auto.download.enabled && (
         <Badge variant="secondary">
-          <Download data-icon="inline-start" />
-          Download
-        </Badge>
+          <Download data-icon="inline-start" />{t("Download")}</Badge>
       )}
       {item.auto.transfer.enabled && (
         <Badge variant="secondary">
-          <FolderSync data-icon="inline-start" />
-          Transfer
-        </Badge>
+          <FolderSync data-icon="inline-start" />{t("Transfer")}</Badge>
       )}
     </div>
   );
@@ -93,7 +88,7 @@ function ProgressText({ item }: { item: AutomationChatOverview }) {
   const total = enabledCount(item);
 
   if (total === 0) {
-    return <span className="text-muted-foreground">No active automation</span>;
+    return <span className="text-muted-foreground">{t("No active automation")}</span>;
   }
 
   return (
@@ -123,7 +118,7 @@ function RuleSummary({ item }: { item: AutomationChatOverview }) {
     );
   }
 
-  return <span className="text-muted-foreground">Preload enabled</span>;
+  return <span className="text-muted-foreground">{t("Preload enabled")}</span>;
 }
 
 function LoadingState() {
@@ -131,12 +126,8 @@ function LoadingState() {
     <Card className="mx-auto mb-8">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Workflow data-icon="inline-start" />
-          Automation Overview
-        </CardTitle>
-        <CardDescription>
-          Loading automated chats across accounts.
-        </CardDescription>
+          <Workflow data-icon="inline-start" />{t("Automation Overview")}</CardTitle>
+        <CardDescription>{t("Loading automated chats across accounts.")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <Skeleton className="h-10 w-full" />
@@ -163,9 +154,7 @@ export function AutomationOverview() {
     return (
       <Card className="mx-auto mb-8">
         <CardContent className="flex items-center justify-center gap-2 p-6 text-muted-foreground">
-          <AlertTriangle data-icon="inline-start" />
-          Failed to load automation overview
-        </CardContent>
+          <AlertTriangle data-icon="inline-start" />{t("Failed to load automation overview")}</CardContent>
       </Card>
     );
   }
@@ -175,10 +164,8 @@ export function AutomationOverview() {
       <Card className="mx-auto mb-8">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Workflow data-icon="inline-start" />
-            Automation Overview
-          </CardTitle>
-          <CardDescription>No chats have automation enabled.</CardDescription>
+            <Workflow data-icon="inline-start" />{t("Automation Overview")}</CardTitle>
+          <CardDescription>{t("No chats have automation enabled.")}</CardDescription>
         </CardHeader>
       </Card>
     );
@@ -189,9 +176,7 @@ export function AutomationOverview() {
       <CardHeader className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-1">
           <CardTitle className="flex items-center gap-2">
-            <Workflow data-icon="inline-start" />
-            Automation Overview
-          </CardTitle>
+            <Workflow data-icon="inline-start" />{t("Automation Overview")}</CardTitle>
           <CardDescription>
             {items.length} automated chats across all active accounts.
           </CardDescription>
@@ -203,11 +188,11 @@ export function AutomationOverview() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Chat</TableHead>
-                <TableHead>Account</TableHead>
-                <TableHead>Automation</TableHead>
-                <TableHead>Progress</TableHead>
-                <TableHead>Rule</TableHead>
+                <TableHead>{t("Chat")}</TableHead>
+                <TableHead>{t("Account")}</TableHead>
+                <TableHead>{t("Automation")}</TableHead>
+                <TableHead>{t("Progress")}</TableHead>
+                <TableHead>{t("Rule")}</TableHead>
                 <TableHead className="w-12" />
               </TableRow>
             </TableHeader>

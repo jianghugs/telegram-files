@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import { Button } from "@/components/ui/button";
 import {
   CircleStop,
@@ -118,8 +119,8 @@ export default function FileBatchControl({
   const controlButtons = [
     {
       url: "/files/start-download-multiple",
-      label: "Download",
-      tooltip: `Download ${downloadableCounts} selected files`,
+      label: t("Download"),
+      tooltip: t("Download {count} selected files", { count: downloadableCounts }),
       icon: <Download className="mr-2 h-4 w-4" />,
       filter: (file: TelegramFile) => file.downloadStatus === "idle",
       validCount: downloadableCounts,
@@ -127,8 +128,8 @@ export default function FileBatchControl({
     },
     {
       url: "/files/toggle-pause-download-multiple",
-      label: "Continue",
-      tooltip: `Continue ${continuableCounts} paused downloads`,
+      label: t("Continue"),
+      tooltip: t("Continue {count} paused downloads", { count: continuableCounts }),
       className: "bg-green-500 hover:bg-green-600 text-white",
       icon: <StepForward className="mr-2 h-4 w-4" />,
       filter: (file: TelegramFile) => file.downloadStatus === "paused",
@@ -138,8 +139,8 @@ export default function FileBatchControl({
     },
     {
       url: "/files/toggle-pause-download-multiple",
-      label: "Pause",
-      tooltip: `Pause ${pausableCounts} active downloads`,
+      label: t("Pause"),
+      tooltip: t("Pause {count} active downloads", { count: pausableCounts }),
       className: "bg-yellow-500 hover:bg-yellow-600 text-white",
       icon: <Pause className="mr-2 h-4 w-4" />,
       filter: (file: TelegramFile) => file.downloadStatus === "downloading",
@@ -149,8 +150,8 @@ export default function FileBatchControl({
     },
     {
       url: "/files/cancel-download-multiple",
-      label: "Cancel",
-      tooltip: `Cancel ${cancelDownloadCounts} active downloads`,
+      label: t("Cancel"),
+      tooltip: t("Cancel {count} active downloads", { count: cancelDownloadCounts }),
       className: "bg-red-500 hover:bg-red-600 text-white",
       icon: <SquareX className="mr-2 h-4 w-4" />,
       filter: (file: TelegramFile) =>
@@ -161,8 +162,8 @@ export default function FileBatchControl({
     },
     {
       url: "/files/toggle-pause-download-multiple",
-      label: "Resume Seed",
-      tooltip: `Start/Resume seeding for ${seedResumableCounts} files`,
+      label: t("Resume Seed"),
+      tooltip: t("Start/Resume seeding for {count} files", { count: seedResumableCounts }),
       className: "bg-emerald-500 hover:bg-emerald-600 text-white",
       icon: <RadioTower className="mr-2 h-4 w-4" />,
       filter: (file: TelegramFile) =>
@@ -175,8 +176,8 @@ export default function FileBatchControl({
     },
     {
       url: "/files/cancel-download-multiple",
-      label: "Stop Seed",
-      tooltip: `Stop seeding for ${seedStoppableCounts} files`,
+      label: t("Stop Seed"),
+      tooltip: t("Stop seeding for {count} files", { count: seedStoppableCounts }),
       className: "bg-red-500 hover:bg-red-600 text-white",
       icon: <CircleStop className="mr-2 h-4 w-4" />,
       filter: (file: TelegramFile) =>
@@ -189,8 +190,8 @@ export default function FileBatchControl({
     },
     {
       url: "/files/remove-multiple",
-      label: "Delete",
-      tooltip: `Delete ${deletableCounts} completed files`,
+      label: t("Delete"),
+      tooltip: t("Delete {count} completed files", { count: deletableCounts }),
       className: "bg-red-500 hover:bg-red-600 text-white",
       icon: <FileX className="mr-2 h-4 w-4" />,
       filter: (file: TelegramFile) =>
@@ -221,7 +222,7 @@ export default function FileBatchControl({
       {selectedFiles.size > 0 && (
         <div className="flex flex-col rounded-lg bg-muted/50 p-4 transition-all duration-300 animate-in slide-in-from-bottom-2 md:flex-row md:items-center md:justify-between">
           <span className="mb-3 text-sm font-medium md:mb-0">
-            {selectedFiles.size} {selectedFiles.size === 1 ? "file" : "files"}{" "}
+            {selectedFiles.size} {selectedFiles.size === 1 ? t("file") : t("files")}{" "}
             selected
           </span>
           <div className="flex flex-wrap gap-2">
@@ -250,9 +251,7 @@ export default function FileBatchControl({
               size="sm"
               variant="outline"
               onClick={() => setSelectedFiles(new Set())}
-            >
-              Clear Selection
-            </Button>
+            >{t("Clear Selection")}</Button>
           </div>
         </div>
       )}
@@ -325,8 +324,8 @@ function ControlButton({
       onSuccess: () => {
         setSelectedFiles(new Set());
         toast({
-          title: `${label} action completed`,
-          description: `Successfully processed ${validFiles.length} files.`,
+          title: t("{label} action completed", { label }),
+          description: t("Successfully processed {count} files.", { count: validFiles.length }),
           variant: "success",
         });
       },
@@ -341,7 +340,7 @@ function ControlButton({
     if (mappedFiles.length === 0) {
       toast({
         variant: "error",
-        description: "No valid files to process.",
+        description: t("No valid files to process."),
       });
       return;
     }
@@ -387,26 +386,26 @@ function ControlButton({
         <DialogContent className="max-w-xl sm:max-w-md">
           <DialogHeader className="space-y-2">
             <DialogTitle className="text-center text-xl font-semibold">
-              {`Confirm ${label} Action`}
+              {t("Confirm {label} Action", { label })}
             </DialogTitle>
             <div className="flex justify-center">
-              {label === "Delete" ? (
+              {label === t("Delete") ? (
                 <div className="rounded-full bg-red-100 p-3 dark:bg-red-900/30">
                   <FileX className="h-6 w-6 text-red-600 dark:text-red-400" />
                 </div>
-              ) : label === "Cancel" ? (
+              ) : label === t("Cancel") ? (
                 <div className="rounded-full bg-red-100 p-3 dark:bg-red-900/30">
                   <SquareX className="h-6 w-6 text-red-600 dark:text-red-400" />
                 </div>
-              ) : label === "Stop Seed" ? (
+              ) : label === t("Stop Seed") ? (
                 <div className="rounded-full bg-red-100 p-3 dark:bg-red-900/30">
                   <CircleStop className="h-6 w-6 text-red-600 dark:text-red-400" />
                 </div>
-              ) : label === "Download" ? (
+              ) : label === t("Download") ? (
                 <div className="rounded-full bg-blue-100 p-3 dark:bg-blue-900/30">
                   <Download className="h-6 w-6 text-blue-600 dark:text-blue-400" />
                 </div>
-              ) : label === "Continue" ? (
+              ) : label === t("Continue") ? (
                 <div className="rounded-full bg-green-100 p-3 dark:bg-green-900/30">
                   <StepForward className="h-6 w-6 text-green-600 dark:text-green-400" />
                 </div>
@@ -427,9 +426,7 @@ function ControlButton({
               {validCount > 0 && (
                 <div className="overflow-hidden rounded-lg border border-green-200 dark:border-green-800">
                   <div className="border-b border-green-200 bg-green-50 px-4 py-2 dark:border-green-800 dark:bg-green-900/20">
-                    <span className="text-sm font-medium text-green-800 dark:text-green-300">
-                      Files to process
-                    </span>
+                    <span className="text-sm font-medium text-green-800 dark:text-green-300">{t("Files to process")}</span>
                   </div>
                   <div className="flex items-center bg-white p-4 dark:bg-background">
                     <div className="mr-3 flex h-8 w-8 items-center justify-center rounded-full bg-green-100 dark:bg-green-900/30">
@@ -442,9 +439,7 @@ function ControlButton({
                         {validCount} {validCount === 1 ? "file" : "files"} will
                         be processed
                       </p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        These files are in the correct state for this operation
-                      </p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{t("These files are in the correct state for this operation")}</p>
                     </div>
                   </div>
                 </div>
@@ -453,9 +448,7 @@ function ControlButton({
               {invalidCount > 0 && (
                 <div className="overflow-hidden rounded-lg border border-red-200 dark:border-red-800">
                   <div className="border-b border-red-200 bg-red-50 px-4 py-2 dark:border-red-800 dark:bg-red-900/20">
-                    <span className="text-sm font-medium text-red-800 dark:text-red-300">
-                      Files that will be skipped
-                    </span>
+                    <span className="text-sm font-medium text-red-800 dark:text-red-300">{t("Files that will be skipped")}</span>
                   </div>
                   <div className="flex items-center bg-white p-4 dark:bg-background">
                     <div className="mr-3 flex h-8 w-8 items-center justify-center rounded-full bg-red-100 dark:bg-red-900/30">
@@ -481,18 +474,16 @@ function ControlButton({
 
           <DialogFooter className="gap-3 sm:justify-center">
             <DialogClose asChild>
-              <Button variant="outline" className="min-w-24">
-                Cancel
-              </Button>
+              <Button variant="outline" className="min-w-24">{t("Cancel")}</Button>
             </DialogClose>
             <Button
               onClick={handleAction}
               className={`min-w-24 ${
-                label === "Delete" || label === "Cancel" || label === "Stop Seed"
+                label === t("Delete") || label === t("Cancel") || label === t("Stop Seed")
                   ? "bg-red-500 text-white hover:bg-red-600"
-                  : label === "Continue"
+                  : label === t("Continue")
                     ? "bg-green-500 text-white hover:bg-green-600"
-                    : label === "Pause"
+                    : label === t("Pause")
                       ? "bg-yellow-500 text-white hover:bg-yellow-600"
                       : ""
               }`}
@@ -552,11 +543,11 @@ function BatchShareButton({
 
     toast({
       variant: failCount > 0 ? (successCount > 0 ? "info" : "error") : "success",
-      title: "Batch share completed",
+      title: t("Batch share completed"),
       description:
         failCount > 0
-          ? `${successCount} shared, ${failCount} failed.`
-          : `Successfully shared ${successCount} files.`,
+          ? t("{success} shared, {fail} failed.", { success: successCount, fail: failCount })
+          : t("Successfully shared {count} files.", { count: successCount }),
     });
 
     setSelectedFiles(new Set());
@@ -565,7 +556,7 @@ function BatchShareButton({
   return (
     <>
       <TooltipWrapper
-        content={`Share ${sharableFiles.length} files to telegram-seed`}
+        content={t("Share {count} files to telegram-seed", { count: sharableFiles.length })}
       >
         <Button size="sm" onClick={() => setConfirmOpen(true)} disabled={submitting}>
           {submitting ? (
@@ -592,9 +583,7 @@ function BatchShareButton({
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent className="max-w-xl sm:max-w-md">
           <DialogHeader className="space-y-2">
-            <DialogTitle className="text-center text-xl font-semibold">
-              Batch Share to telegram-seed
-            </DialogTitle>
+            <DialogTitle className="text-center text-xl font-semibold">{t("Batch Share to telegram-seed")}</DialogTitle>
             <div className="flex justify-center">
               <div className="rounded-full bg-cyan-100 p-3 dark:bg-cyan-900/30">
                 <Image
@@ -616,19 +605,17 @@ function BatchShareButton({
             </p>
 
             <div className="mt-4 space-y-1 rounded-lg border bg-muted/50 p-4 text-sm text-muted-foreground">
-              <p>• Title: file name or caption</p>
-              <p>• Description: file caption</p>
-              <p>• Tags: existing file tags</p>
-              <p>• Access: Owner Only</p>
-              <p>• Downloaded files will seed immediately</p>
+              <p>{t("• Title: file name or caption")}</p>
+              <p>{t("• Description: file caption")}</p>
+              <p>{t("• Tags: existing file tags")}</p>
+              <p>{t("• Access: Owner Only")}</p>
+              <p>{t("• Downloaded files will seed immediately")}</p>
             </div>
           </div>
 
           <DialogFooter className="gap-3 sm:justify-center">
             <DialogClose asChild>
-              <Button variant="outline" className="min-w-24">
-                Cancel
-              </Button>
+              <Button variant="outline" className="min-w-24">{t("Cancel")}</Button>
             </DialogClose>
             <Button
               onClick={() => void handleShare()}

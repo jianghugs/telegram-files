@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 
 import { Toggle } from "@/components/ui/toggle";
 import { Moon, Sun } from "lucide-react";
@@ -16,7 +17,7 @@ export default function ThemeToggleButton() {
       onPressedChange={() =>
         setTheme((prev) => (prev === "dark" ? "light" : "dark"))
       }
-      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+      aria-label={theme === "dark" ? t("Switch to light mode") : t("Switch to dark mode")}
     >
       <Moon
         size={16}

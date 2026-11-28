@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { Rows2, Rows3, Rows4 } from "lucide-react";
@@ -6,21 +7,21 @@ import { Rows2, Rows3, Rows4 } from "lucide-react";
 const heightOptions = [
   {
     id: "s",
-    label: "Small",
+    label: t("Small"),
     value: "h-12",
     px: 48,
     icon: <Rows4 className="h-4 w-4" />,
   },
   {
     id: "m",
-    label: "Medium",
+    label: t("Medium"),
     value: "h-24",
     px: 96,
     icon: <Rows3 className="h-4 w-4" />,
   },
   {
     id: "l",
-    label: "Large",
+    label: t("Large"),
     value: "h-64",
     px: 256,
     icon: <Rows2 className="h-4 w-4" />,

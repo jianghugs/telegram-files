@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import type { TelegramFile } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -42,10 +43,10 @@ export function FileSource({
         )}
       />
       <span className="font-medium text-foreground">
-        {isSeed ? "Seed" : "Telegram"}
+        {isSeed ? t("Seed") : t("Telegram")}
       </span>
       {file.acquiredVia === "SEED" && !isSeed && (
-        <span className="text-violet-600">· via PT</span>
+        <span className="text-violet-600">{t("· via PT")}</span>
       )}
     </div>
   );
@@ -67,8 +68,8 @@ export function FileSharing({
   }
 
   const label = file.sharedByMe
-    ? "Shared"
-    : (SHARE_STATUS_LABELS[file.shareStatus] ?? file.shareStatus);
+    ? t("Shared")
+    : t(SHARE_STATUS_LABELS[file.shareStatus] ?? file.shareStatus);
 
   return (
     <Badge

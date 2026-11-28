@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import React, { type KeyboardEvent, useRef, useState } from "react";
 import { Plus, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -141,7 +142,7 @@ export const TagsInput: React.FC<TagsInputProps> = ({
               onClick={() => handleAddTag(inputValue)}
             >
               <Plus className="h-4 w-4" />
-              <span className="sr-only">Add tag</span>
+              <span className="sr-only">{t("Add tag")}</span>
             </Button>
           </motion.div>
         )}

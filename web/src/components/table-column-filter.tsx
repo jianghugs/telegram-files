@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -64,7 +65,7 @@ function SortableItem({
         {...listeners}
         variant="ghost"
         size="sm"
-        title="Drag and drop to reorder columns"
+        title={t("Drag and drop to reorder columns")}
         className="invisible ml-auto group-hover:visible"
       >
         <Menu className="h-3 w-3" />
@@ -110,7 +111,7 @@ export default function TableColumnFilter({
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger className="select-none" asChild>
-        <Button variant="outline" title="Show/hide columns">
+        <Button variant="outline" title={t("Show/hide columns")}>
           <Columns className="mr-2 h-4 w-4" />
           <span className="text-xs text-muted-foreground">{`(${visibleColumnCount}/${columns.length})`}</span>
           <ChevronDown className="ml-2 h-4 w-4" />

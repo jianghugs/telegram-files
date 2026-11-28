@@ -14,6 +14,7 @@ import Link from "next/link";
 import TGDuck16HeyOut from "@/components/animations/tg-duck16_hey_out.json";
 import dynamic from "next/dynamic";
 import { isVersionNewer } from "@/lib/version";
+import { t } from "@/lib/i18n/locale";
 
 interface VersionData {
   version: string;
@@ -45,12 +46,10 @@ function VersionBadge({
       </p>
       <div className="mt-2">
         {error ? (
-          <Badge variant="destructive">Unavailable</Badge>
+          <Badge variant="destructive">{t("Unavailable")}</Badge>
         ) : isLoading ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <RefreshCw className="size-4 animate-spin" />
-            Loading
-          </div>
+            <RefreshCw className="size-4 animate-spin" />{t("Loading")}</div>
         ) : (
           <Badge variant="secondary" className="font-mono">
             {value}
@@ -90,15 +89,10 @@ export default function About() {
         <CardHeader className="relative gap-4 p-6 pb-3 md:p-8 md:pb-4">
           <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
             <div className="min-w-0">
-              <Badge variant="secondary" className="mb-3">
-                Self-hosted Telegram files manager
-              </Badge>
-              <CardTitle className="text-2xl tracking-normal md:text-3xl">
-                Telegram Files
-              </CardTitle>
+              <Badge variant="secondary" className="mb-3">{t("Self-hosted Telegram files manager")}</Badge>
+              <CardTitle className="text-2xl tracking-normal md:text-3xl">{t("Telegram Files")}</CardTitle>
               <CardDescription className="mt-2 max-w-xl text-base">
-                A self-hosted Telegram file downloader for continuous, stable,
-                and unattended downloads.
+                {t("A self-hosted Telegram file downloader for continuous, stable, and unattended downloads.")}
               </CardDescription>
             </div>
             <div className="relative mx-auto size-28 shrink-0 md:mx-0">
@@ -114,19 +108,17 @@ export default function About() {
         <CardContent className="relative flex flex-col gap-4 p-6 pt-2 md:p-8 md:pt-2">
           <div className="grid gap-3 md:grid-cols-3">
             <div className="rounded-md border bg-background/80 p-3 shadow-sm backdrop-blur">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Author
-              </p>
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{t("Author")}</p>
               <p className="mt-2 font-medium">{projectInfo.author}</p>
             </div>
             <VersionBadge
-              label="Current version"
+              label={t("Current version")}
               value={currentVersion}
               error={apiError}
               isLoading={!apiError && !apiData}
             />
             <VersionBadge
-              label="Latest release"
+              label={t("Latest release")}
               value={latestVersion}
               error={githubError}
               isLoading={!githubError && !githubData}
@@ -140,7 +132,7 @@ export default function About() {
                   <Sparkles className="size-4" />
                 </span>
                 <div>
-                  <p className="font-medium">New release available</p>
+                  <p className="font-medium">{t("New release available")}</p>
                   <p className="mt-1 text-sm text-muted-foreground">
                     Version {latestVersion} is newer than your current{" "}
                     {currentVersion} install.
@@ -152,9 +144,7 @@ export default function About() {
                   href={`${projectInfo.repository}/releases/latest`}
                   target="_blank"
                   rel="noopener noreferrer"
-                >
-                  View release
-                  <ExternalLink />
+                >{t("View release")}<ExternalLink />
                 </Link>
               </Button>
             </div>
@@ -162,8 +152,7 @@ export default function About() {
             currentVersion &&
             latestVersion && (
               <div className="rounded-md border bg-background/70 p-3 text-sm text-muted-foreground shadow-sm backdrop-blur">
-                Your installation is at least as recent as the latest published
-                release.
+                {t("Your installation is at least as recent as the latest published release.")}
               </div>
             )
           )}
@@ -175,9 +164,7 @@ export default function About() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Github />
-                GitHub
-              </Link>
+                <Github />{t("GitHub")}</Link>
             </Button>
           </div>
         </CardContent>

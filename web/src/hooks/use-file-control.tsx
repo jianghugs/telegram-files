@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import { type TelegramFile } from "@/lib/types";
 import useSWRMutation from "swr/mutation";
 import { POST } from "@/lib/api";
@@ -62,7 +63,7 @@ export function useFileControl(
         if (!file.uniqueId || file.uniqueId.trim() === "") {
           toast({
             variant: "error",
-            description: "☹️Sorry, this file cannot be downloaded",
+            description: t("☹️Sorry, this file cannot be downloaded"),
           });
           return;
         }
@@ -103,7 +104,7 @@ export function useFileControl(
         if (!isPausing && file.downloadStatus !== "completed") {
           toast({
             variant: "error",
-            description: "Please download the file before seeding",
+            description: t("Please download the file before seeding"),
           });
           return;
         }
@@ -115,7 +116,7 @@ export function useFileControl(
         if (!resourceId) {
           toast({
             variant: "error",
-            description: "No seeding resource ID found for this file",
+            description: t("No seeding resource ID found for this file"),
           });
           return;
         }
@@ -157,7 +158,7 @@ export function useFileControl(
         if (!resourceId) {
           toast({
             variant: "error",
-            description: "No seeding resource ID found for this file",
+            description: t("No seeding resource ID found for this file"),
           });
           return;
         }
@@ -176,7 +177,7 @@ export function useFileControl(
           }
           toast({
             variant: "info",
-            description: "Seeding canceled",
+            description: t("Seeding canceled"),
           });
         } catch (error) {
           toast({
@@ -197,7 +198,7 @@ export function useFileControl(
         ) {
           toast({
             variant: "error",
-            description: "Upload limit is invalid",
+            description: t("Upload limit is invalid"),
           });
           return false;
         }
@@ -210,7 +211,7 @@ export function useFileControl(
         if (!resourceId) {
           toast({
             variant: "error",
-            description: "No seeding resource ID found for this file",
+            description: t("No seeding resource ID found for this file"),
           });
           return false;
         }

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import React, { useEffect, useMemo, useState } from "react";
 import { useFiles } from "@/hooks/use-files";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
@@ -163,7 +164,7 @@ export default function FileList({ accountId, chatId, link }: FileListProps) {
               opacityBase={0.1}
               opacityMid={0.4}
               opacityPeak={0.95}
-              ariaLabel="Loading files"
+              ariaLabel={t("Loading files")}
             />
           </div>
         )}
@@ -190,10 +191,10 @@ export default function FileList({ accountId, chatId, link }: FileListProps) {
                       opacityBase={0.1}
                       opacityMid={0.4}
                       opacityPeak={0.95}
-                      ariaLabel="Loading more files"
+                      ariaLabel={t("Loading more files")}
                     />
                   ) : (
-                    <p className="text-muted-foreground">No more files</p>
+                    <p className="text-muted-foreground">{t("No more files")}</p>
                   )}
                 </div>
               );

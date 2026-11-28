@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import "@/styles/globals.css";
 import type { Metadata } from "next";
 import Script from "next/script";
@@ -12,10 +13,11 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { LocalStorageProvider } from "@/hooks/use-local-storage";
 import { AdminSessionProvider } from "@/hooks/use-admin-session";
 import { AdminAuthGate } from "@/components/admin-auth-gate";
+import { I18nProvider } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  title: "Telegram Files",
-  description: "Manage your files on Telegram",
+  title: t("Telegram Files"),
+  description: t("Manage your files on Telegram"),
 };
 
 export default async function RootLayout({
@@ -39,7 +41,7 @@ export default async function RootLayout({
           sizes="180x180"
           href="/apple-touch-icon.png"
         />
-        <meta name="apple-mobile-web-app-title" content="TeleFiles" />
+        <meta name="apple-mobile-web-app-title" content={t("TeleFiles")} />
         <meta
           name="viewport"
           content="width=device-width, initial-scale=1, viewport-fit=cover"
@@ -54,7 +56,8 @@ export default async function RootLayout({
           />
         )}
         <LocalStorageProvider>
-          <ThemeProvider
+          <I18nProvider>
+            <ThemeProvider
             attribute="class"
             defaultTheme="light"
             disableTransitionOnChange
@@ -71,9 +74,10 @@ export default async function RootLayout({
                   </WebSocketProvider>
                 </SWRProvider>
               </AdminAuthGate>
-            </AdminSessionProvider>
-            <Toaster />
-          </ThemeProvider>
+              </AdminSessionProvider>
+              <Toaster />
+            </ThemeProvider>
+          </I18nProvider>
         </LocalStorageProvider>
       </body>
     </html>

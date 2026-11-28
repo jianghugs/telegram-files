@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export function requiresCsrf(method: string): boolean {
@@ -6,7 +7,7 @@ export function requiresCsrf(method: string): boolean {
 
 export function browserWriteHeaders(method: string, csrfToken?: string): HeadersInit {
   if (!requiresCsrf(method)) return {};
-  if (!csrfToken) throw new Error("A CSRF token is required for browser writes");
+  if (!csrfToken) throw new Error(t("A CSRF token is required for browser writes"));
   return { "X-CSRF-Token": csrfToken };
 }
 

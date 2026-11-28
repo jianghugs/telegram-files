@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
+import { t } from "@/lib/i18n/locale";
 
 interface TimeRangeSelectorProps {
   startRequired?: boolean;
@@ -183,9 +184,7 @@ const TimeRangeSelector = ({
           <div className="flex gap-2">
             {/* Hours column */}
             <div className="flex-1">
-              <div className="mb-1 text-center text-xs text-muted-foreground">
-                Hour
-              </div>
+              <div className="mb-1 text-center text-xs text-muted-foreground">{t("Hour")}</div>
               {generateOptions(
                 24,
                 activeSelection === "start"
@@ -197,9 +196,7 @@ const TimeRangeSelector = ({
 
             {/* Minutes column */}
             <div className="flex-1">
-              <div className="mb-1 text-center text-xs text-muted-foreground">
-                Min
-              </div>
+              <div className="mb-1 text-center text-xs text-muted-foreground">{t("Min")}</div>
               {generateOptions(
                 60,
                 activeSelection === "start"
@@ -212,9 +209,7 @@ const TimeRangeSelector = ({
             {/* Seconds column (optional) */}
             {includeSeconds && (
               <div className="flex-1">
-                <div className="mb-1 text-center text-xs text-muted-foreground">
-                  Sec
-                </div>
+                <div className="mb-1 text-center text-xs text-muted-foreground">{t("Sec")}</div>
                 {generateOptions(
                   60,
                   activeSelection === "start"

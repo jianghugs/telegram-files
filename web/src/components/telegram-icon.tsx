@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import { useId } from "react";
 
 export default function TelegramIcon({
@@ -16,7 +17,7 @@ export default function TelegramIcon({
       xmlns="http://www.w3.org/2000/svg"
       className={className}
     >
-      <title>Telegram</title>
+      <title>{t("Telegram")}</title>
       {animated && (
         <defs>
           <linearGradient

@@ -1,4 +1,5 @@
 "use client";
+import { t } from "@/lib/i18n/locale";
 import { Header } from "@/components/header";
 import { EmptyState } from "@/components/empty-state";
 import { useSearchParams } from "next/navigation";
@@ -32,7 +33,7 @@ export default function AccountPage() {
         <div className="flex min-h-[60vh] flex-col items-center justify-center">
           <EmptyState
             hasAccounts={true}
-            message="Select a chat to view files"
+            message={t("Select a chat to view files")}
           />
           {accountId && <ParseLinkButton accountId={accountId} />}
         </div>

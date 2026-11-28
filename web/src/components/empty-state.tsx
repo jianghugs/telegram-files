@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n/locale";
 import {
   AlertTriangle,
   ArrowRight,
@@ -61,8 +62,7 @@ export function EmptyState({
         <MessageSquare className="mb-4 h-16 w-16 text-muted-foreground" />
         <h2 className="mb-2 text-2xl font-semibold">{message}</h2>
         <p className="text-muted-foreground">
-          Choose a chat from the dropdown menu above to view and manage its
-          files.
+          {t("Choose a chat from the dropdown menu above to view and manage its files.")}
         </p>
       </div>
     );
@@ -72,12 +72,12 @@ export function EmptyState({
     <div className="container mx-auto px-4 py-6">
       <div className="mb-2 flex justify-end">
         <PlatformBindingShortcut />
-        <TooltipWrapper content="Log out">
+        <TooltipWrapper content={t("Log out")}>
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            aria-label="Log out"
+            aria-label={t("Log out")}
             disabled={loggingOut}
             onClick={() => void handleLogout()}
           >
@@ -91,12 +91,9 @@ export function EmptyState({
             <PlatformTelegramIcon className="mb-4 size-16 text-foreground" />
             {!isMobile && (
               <>
-                <h2 className="mb-2 text-2xl font-semibold">
-                  Select an Account
-                </h2>
+                <h2 className="mb-2 text-2xl font-semibold">{t("Select an Account")}</h2>
                 <p className="mb-4 max-w-md text-muted-foreground">
-                  Choose a Telegram account to view and manage your files. You
-                  can add more accounts using the button below.
+                  {t("Choose a Telegram account to view and manage your files. You can add more accounts using the button below.")}
                 </p>
               </>
             )}
@@ -104,10 +101,9 @@ export function EmptyState({
         ) : (
           <>
             <PlatformTelegramIcon className="mb-4 size-16 text-foreground" />
-            <h2 className="mb-2 text-2xl font-semibold">No Accounts Found</h2>
+            <h2 className="mb-2 text-2xl font-semibold">{t("No Accounts Found")}</h2>
             <p className="mb-4 max-w-md text-muted-foreground">
-              Add a Telegram account to start managing your files. You can add
-              multiple accounts and switch between them.
+              {t("Add a Telegram account to start managing your files. You can add multiple accounts and switch between them.")}
             </p>
           </>
         )}
@@ -116,9 +112,7 @@ export function EmptyState({
             <div className="relative rounded-md">
               <BorderBeam size={60} duration={12} delay={9} />
               <Button variant="outline">
-                <UserPlus className="mr-2 h-4 w-4" />
-                Add Account
-              </Button>
+                <UserPlus className="mr-2 h-4 w-4" />{t("Add Account")}</Button>
             </div>
           </AccountDialog>
         </div>
@@ -135,7 +129,7 @@ export function EmptyState({
             opacityBase={0.1}
             opacityMid={0.4}
             opacityPeak={0.95}
-            ariaLabel="Loading account"
+            ariaLabel={t("Loading account")}
           />
         </div>
       )}
@@ -161,9 +155,7 @@ function AllFiles() {
     return (
       <Card className="mx-auto mb-8 max-w-5xl">
         <CardContent className="flex items-center justify-center p-6 text-red-500">
-          <AlertTriangle className="mr-2" />
-          Failed to load file counts
-        </CardContent>
+          <AlertTriangle className="mr-2" />{t("Failed to load file counts")}</CardContent>
       </Card>
     );
   }
@@ -172,9 +164,7 @@ function AllFiles() {
     return (
       <Card className="mx-auto mb-8 max-w-5xl">
         <CardContent className="flex items-center justify-center p-6 text-gray-500">
-          <Loader2 className="mr-2 animate-spin" />
-          Loading file counts...
-        </CardContent>
+          <Loader2 className="mr-2 animate-spin" />{t("Loading file counts...")}</CardContent>
       </Card>
     );
   }
@@ -185,23 +175,17 @@ function AllFiles() {
         <div className="grid grid-cols-3 gap-3 md:gap-4">
           <div className="flex items-center justify-center gap-3 rounded-lg bg-gray-100 p-3 dark:bg-gray-800">
             <Check className="text-green-500" />
-            <span className="hidden text-sm font-medium md:inline-block">
-              Downloaded
-            </span>
+            <span className="hidden text-sm font-medium md:inline-block">{t("Downloaded")}</span>
             <span className="text-sm font-medium">{data.completed}</span>
           </div>
           <div className="flex items-center justify-center gap-3 rounded-lg bg-gray-100 p-3 dark:bg-gray-800">
             <Download className="text-blue-500" />
-            <span className="hidden text-sm font-medium md:inline-block">
-              Downloading
-            </span>
+            <span className="hidden text-sm font-medium md:inline-block">{t("Downloading")}</span>
             <span className="text-sm font-medium">{data.downloading}</span>
           </div>
           <div className="flex items-center justify-center gap-3 rounded-lg bg-gray-100 p-3 dark:bg-gray-800">
             <HardDrive className="text-purple-500" />
-            <span className="hidden text-sm font-medium md:inline-block">
-              Size
-            </span>
+            <span className="hidden text-sm font-medium md:inline-block">{t("Size")}</span>
             <span className="text-sm font-medium">
               {prettyBytes(data.downloadedSize)}
             </span>
@@ -213,16 +197,12 @@ function AllFiles() {
             size="sm"
             onClick={() => router.push("/automations")}
           >
-            <Workflow data-icon="inline-start" />
-            Automations
-          </Button>
+            <Workflow data-icon="inline-start" />{t("Automations")}</Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => router.push("/files")}
-          >
-            Files
-            <ArrowRight data-icon="inline-end" />
+          >{t("Files")}<ArrowRight data-icon="inline-end" />
           </Button>
         </div>
       </CardContent>
