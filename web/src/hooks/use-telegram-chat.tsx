@@ -49,7 +49,9 @@ export const TelegramChatProvider: React.FC<TelegramChatProviderProps> = ({
     isLoading,
     mutate,
   } = useSWR<TelegramChat[]>(
-    `/telegram/${accountId}/chats?query=${query}&archived=${archived}&chatId=${chatId ?? ""}`,
+    accountId
+      ? `/telegram/${accountId}/chats?query=${query}&archived=${archived}&chatId=${chatId ?? ""}`
+      : null,
   );
 
   const chat = useMemo(

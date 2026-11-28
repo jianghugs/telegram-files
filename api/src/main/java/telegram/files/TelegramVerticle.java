@@ -287,7 +287,7 @@ public class TelegramVerticle extends AbstractVerticle {
                         .put("proxy", this.proxyName);
                 if (this.telegramRecord != null) {
                     jsonObject.put("id", Convert.toStr(this.telegramRecord.id()))
-                            .put("name", this.telegramRecord.firstName());
+                            .put("name", accountName());
                 }
                 promise.complete(jsonObject);
                 return;
@@ -314,6 +314,10 @@ public class TelegramVerticle extends AbstractVerticle {
 
     public Future<JsonArray> getChats(Long activatedChatId, String query, boolean archived) {
         return TelegramConverter.convertChat(this.telegramRecord.id(), telegramChats.getChatList(activatedChatId, query, 100, archived));
+    }
+
+    private String accountName() {
+        return this.telegramRecord == null ? "unknown" : this.telegramRecord.firstName();
     }
 
     public TdApi.Chat getChat(long chatId) {
@@ -1323,11 +1327,11 @@ public class TelegramVerticle extends AbstractVerticle {
                             })
                             .onSuccess(o -> {
                                 telegramRecord = o;
-                                log.info("[%s] Account <%s> Authorization Ready".formatted(getRootId(), this.telegramRecord.firstName()));
+                                log.info("[%s] Account <%s> Authorization Ready".formatted(getRootId(), accountName()));
                             })
                             .onFailure(e -> log.error("[%s] Authorization Ready, but failed to create telegram record: %s".formatted(getRootId(), e.getMessage())));
                 } else {
-                    log.info("[%s] Account <%s> Authorization Ready".formatted(getRootId(), this.telegramRecord.firstName()));
+                    log.info("[%s] Account <%s> Authorization Ready".formatted(getRootId(), accountName()));
                 }
                 sendEvent(EventPayload.build(EventPayload.TYPE_AUTHORIZATION, authorizationState));
                 telegramChats.loadMainChatList();
@@ -1354,7 +1358,7 @@ public class TelegramVerticle extends AbstractVerticle {
                     wakeAfterClose = false;
                 }
                 if (completedClose != null && !completedClose.future().isComplete()) completedClose.complete();
-                log.info("[%s] Account <%s> closed".formatted(this.getRootId(), this.telegramRecord.firstName()));
+                log.info("[%s] Account <%s> closed".formatted(this.getRootId(), accountName()));
                 if (needDelete) {
                     deleteAccountData();
                 }

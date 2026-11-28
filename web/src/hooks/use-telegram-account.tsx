@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { TelegramAccount } from "@/lib/types";
 import useSWR from "swr";
@@ -34,6 +34,7 @@ export const TelegramAccountProvider: React.FC<
   } = useSWR<TelegramAccount[]>(`/telegrams`);
   const router = useRouter();
   const searchParams = useSearchParams();
+  const pathname = usePathname();
   const routerAccountId = searchParams.get("id") ?? undefined;
   const [accountId, setAccountId] = useState<string | undefined>(
     routerAccountId,
@@ -44,6 +45,17 @@ export const TelegramAccountProvider: React.FC<
   useEffect(() => {
     setAccountId(routerAccountId);
   }, [routerAccountId]);
+
+  // When landing on /accounts without an explicit ?id= (for example, after a
+  // hard refresh), select the first active account instead of firing requests
+  // against an empty telegramId.
+  useEffect(() => {
+    if (pathname !== "/accounts" || routerAccountId) return;
+    const active = accounts?.find((a) => a.status === "active");
+    if (active?.id) {
+      router.replace(`/accounts?id=${active.id}`);
+    }
+  }, [pathname, routerAccountId, accounts, router]);
 
   const { trigger: triggerChange } = useSWRMutation(
     "/telegrams/change",

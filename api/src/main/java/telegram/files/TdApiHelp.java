@@ -95,7 +95,11 @@ public class TdApiHelp {
     }
 
     public static TdApi.SearchMessagesFilter getSearchMessagesFilter(String fileType) {
-        return switch (fileType) {
+        // 注意：fileType 可能为 null（前端未传 type 参数），switch 对 null 会抛 NPE 并让整个请求 500
+        if (fileType == null || fileType.isBlank() || "all".equalsIgnoreCase(fileType)) {
+            return null;
+        }
+        return switch (fileType.toLowerCase(Locale.ROOT)) {
             case "media" -> new TdApi.SearchMessagesFilterPhotoAndVideo();
             case "photo" -> new TdApi.SearchMessagesFilterPhoto();
             case "video" -> new TdApi.SearchMessagesFilterVideo();

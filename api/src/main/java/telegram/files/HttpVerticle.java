@@ -926,7 +926,12 @@ public class HttpVerticle extends AbstractVerticle {
                             object.put("shareEnabled", Config.shareConfiguration().enabled());
                             continue;
                         }
-                        object.put(key, SettingKey.valueOf(key).defaultValue);
+                        // 未知 key 抛 IllegalArgumentException 会吞掉响应导致请求挂死，这里跳过并记告警
+                        try {
+                            object.put(key, SettingKey.valueOf(key).defaultValue);
+                        } catch (IllegalArgumentException e) {
+                            log.warn("Ignore unknown setting key: " + key);
+                        }
                     }
                     if (keys.contains("shareEnabled")) {
                         object.put("shareEnabled", Config.shareConfiguration().enabled());
@@ -1079,7 +1084,9 @@ public class HttpVerticle extends AbstractVerticle {
 
         Map<String, String> filter = new HashMap<>();
         ctx.request().params().forEach(filter::put);
-        filter.put("search", URLUtil.decode(filter.get("search")));
+        String searchKeyword = filter.get("search");
+        // queryParams/params 已解码过，二次 decode 会破坏含 % 或 + 的搜索词
+        filter.put("search", StrUtil.isBlank(searchKeyword) ? searchKeyword : searchKeyword.trim());
 
         telegramVerticle.getChatFiles(Convert.toLong(chatId), filter)
                 .onSuccess(ctx::json)
@@ -1512,7 +1519,9 @@ public class HttpVerticle extends AbstractVerticle {
     private void handleFiles(RoutingContext ctx) {
         Map<String, String> filter = new HashMap<>();
         ctx.request().params().forEach(filter::put);
-        filter.put("search", URLUtil.decode(filter.get("search")));
+        String searchKeyword = filter.get("search");
+        // queryParams/params 已解码过，二次 decode 会破坏含 % 或 + 的搜索词
+        filter.put("search", StrUtil.isBlank(searchKeyword) ? searchKeyword : searchKeyword.trim());
 
         FileRecordRetriever.getFiles(0, filter)
                 .onSuccess(ctx::json)
