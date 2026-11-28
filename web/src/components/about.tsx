@@ -68,13 +68,13 @@ export default function About() {
     GitHubReleaseData,
     Error
   >(
-    "https://api.github.com/repos/jarvis2f/telegram-files/releases/latest",
+    "https://api.github.com/repos/jianghugs/telegram-files/releases/latest",
     fetcher,
   );
 
   const projectInfo = {
-    repository: "https://github.com/jarvis2f/telegram-files",
-    author: "Jarvis2f",
+    repository: "https://github.com/jianghugs/telegram-files",
+    author: "jianghugs",
   };
 
   const currentVersion = apiData?.version;

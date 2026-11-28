@@ -287,7 +287,7 @@ function DownloadRule({ value, onChange }: DownloadRuleProps) {
             </div>
             <div className="flex flex-col gap-2">
               <Label htmlFor="filter-expr">{t("Filter Expression")}<Link
-                  href="https://github.com/jarvis2f/telegram-files/blob/main/misc/filter-expression-guide.md"
+                  href="https://github.com/jianghugs/telegram-files/blob/main/misc/filter-expression-guide.md"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="ml-2 inline-flex items-center gap-1 text-sm text-primary hover:underline"
