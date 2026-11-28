@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n/locale";
+import { getLocale, t } from "@/lib/i18n/locale";
 import type { TelegramFile } from "@/lib/types";
 import { useFileSpeed } from "@/hooks/use-file-speed";
 import {
@@ -22,6 +22,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import prettyBytes from "pretty-bytes";
 import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { MobileFileControl } from "@/components/file-control";
 import React from "react";
@@ -124,6 +125,7 @@ export default function FileInfo({
                   <Badge variant="secondary" className="text-xs">
                     {formatDistanceToNow(new Date(file.date * 1000), {
                       addSuffix: true,
+                      locale: getLocale() === "zh-CN" ? zhCN : undefined,
                     })}
                   </Badge>
                 </div>
@@ -147,6 +149,7 @@ export default function FileInfo({
                     <Badge variant="secondary" className="text-xs">
                       {formatDistanceToNow(new Date(file.startDate), {
                         addSuffix: true,
+                        locale: getLocale() === "zh-CN" ? zhCN : undefined,
                       })}
                     </Badge>
                   </div>
@@ -161,6 +164,7 @@ export default function FileInfo({
                     <Badge variant="secondary" className="text-xs">
                       {formatDistanceToNow(new Date(file.completionDate), {
                         addSuffix: true,
+                        locale: getLocale() === "zh-CN" ? zhCN : undefined,
                       })}
                     </Badge>
                   </div>

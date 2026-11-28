@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n/locale";
+import { getLocale, t } from "@/lib/i18n/locale";
 import {
   Captions,
   Clock,
@@ -19,6 +19,7 @@ import { type TelegramFile } from "@/lib/types";
 import { type RowHeight } from "@/components/table-row-height-switch";
 import { useCopyToClipboard } from "@/hooks/use-copy-to-clipboard";
 import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import useIsMobile from "@/hooks/use-is-mobile";
 
@@ -140,6 +141,7 @@ function FileTime({ file }: FileExtraProps) {
             <span className="rounded px-1 text-sm hover:bg-gray-100 dark:hover:bg-gray-800">
               {formatDistanceToNow(new Date(file.date * 1000), {
                 addSuffix: true,
+                locale: getLocale() === "zh-CN" ? zhCN : undefined,
               })}
             </span>
           </p>
@@ -158,6 +160,7 @@ function FileTime({ file }: FileExtraProps) {
               <span className="rounded px-1 text-sm hover:bg-gray-100 dark:hover:bg-gray-800">
                 {formatDistanceToNow(new Date(file.completionDate), {
                   addSuffix: true,
+                  locale: getLocale() === "zh-CN" ? zhCN : undefined,
                 })}
               </span>
             </p>

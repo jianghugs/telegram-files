@@ -58,7 +58,7 @@ function SortableItem({
       }}
     >
       <div className="mr-1">
-        <span className="capitalize">{label}</span>
+        <span className="capitalize">{t(label)}</span>
       </div>
       <Button
         {...attributes}

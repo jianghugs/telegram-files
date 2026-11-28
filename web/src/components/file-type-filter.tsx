@@ -38,7 +38,7 @@ const FileTypeSelectItem = ({
     <SelectItem value={value}>
       <div className="flex items-center gap-5">
         <span className="w-10">
-          {value.charAt(0).toUpperCase() + value.slice(1)}
+          {t(value.charAt(0).toUpperCase() + value.slice(1))}
         </span>
         {isLoading ? (
           <Ellipsis className="h-4 w-4 animate-pulse" />

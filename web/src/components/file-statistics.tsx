@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n/locale";
+import { getLocale, t } from "@/lib/i18n/locale";
 import React from "react";
 import useSWR from "swr";
 import {
@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { telegramApi, type TelegramApiArg } from "@/lib/api";
 import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import useSWRMutation from "swr/mutation";
 import type { TelegramApiResult } from "@/lib/types"; // Define a fetcher function to handle the API request
@@ -351,11 +352,12 @@ const FileStatistics: React.FC<FileStatisticsProps> = ({ telegramId }) => {
             title={t("Network Statistics")}
             description={
               <>
-                Since{" "}
+                {t("Since")}{" "}
                 {formatDistanceToNow(
                   new Date(data.networkStatistics.sinceDate * 1000),
                   {
                     addSuffix: true,
+                    locale: getLocale() === "zh-CN" ? zhCN : undefined,
                   },
                 )}
               </>

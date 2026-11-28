@@ -77,7 +77,7 @@ export default function FileRow({
     ),
     type: (
       <div className="flex flex-col items-center">
-        <span className="text-sm capitalize">{file.type}</span>
+        <span className="text-sm capitalize">{t(file.type.charAt(0).toUpperCase() + file.type.slice(1))}</span>
         {process.env.NODE_ENV === "development" && (
           <div className="flex flex-col items-center text-xs">
             <span className="text-xs">{file.id}</span>

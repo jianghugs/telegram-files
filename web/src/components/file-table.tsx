@@ -290,7 +290,7 @@ export function FileTable({
           ) : (
             <>
               <Badge variant="outline" className="flex h-full bg-accent">
-                {filters.type.charAt(0).toUpperCase() + filters.type.slice(1)}
+                {t(filters.type.charAt(0).toUpperCase() + filters.type.slice(1))}
               </Badge>
               <FileFilters
                 telegramId={accountId}
@@ -304,7 +304,7 @@ export function FileTable({
         </div>
         <div className="hidden items-center gap-4 md:flex">
           <span className="text-sm text-muted-foreground">
-            Loaded {loadedCount}
+            {t("Loaded {count}", { count: loadedCount })}
             {totalCount === undefined ? "" : ` / ${totalCount}`}
           </span>
           <TableColumnFilter
@@ -364,13 +364,13 @@ export function FileTable({
                   )}
                 >
                   {col.tooltip ? (
-                    <TooltipWrapper content={col.tooltip}>
+                    <TooltipWrapper content={col.tooltip ? t(col.tooltip) : undefined}>
                       <span className="cursor-help border-b border-dotted border-muted-foreground/60">
-                        {col.label}
+                        {t(col.label)}
                       </span>
                     </TooltipWrapper>
                   ) : (
-                    col.label
+                    t(col.label)
                   )}
                 </div>
               ) : null,

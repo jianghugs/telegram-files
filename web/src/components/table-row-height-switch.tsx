@@ -71,7 +71,7 @@ export const TableRowHeightSwitch = ({
             value={id}
             className="px-2 shadow-none data-[state=active]:bg-input data-[state=active]:ring-border"
           >
-            <span role="img" aria-label={`${label} size`}>
+            <span role="img" aria-label={t("{label} size", { label })}>
               {icon}
             </span>
           </TabsTrigger>
