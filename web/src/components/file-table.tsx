@@ -81,6 +81,12 @@ const COLUMNS: Column[] = [
     className: "w-32 text-center",
   },
   {
+    id: "speed",
+    label: t("Speed"),
+    isVisible: true,
+    className: "w-20 text-center",
+  },
+  {
     id: "tags",
     label: t("Tags"),
     isVisible: false,

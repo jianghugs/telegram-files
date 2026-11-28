@@ -10,6 +10,7 @@ import FileExtra from "@/components/file-extra";
 import FileControl from "@/components/file-control";
 import { type Column } from "./table-column-filter";
 import { useFileSpeed } from "@/hooks/use-file-speed";
+import { useSettings } from "@/hooks/use-settings";
 import { Progress } from "@/components/ui/progress";
 import FileImage from "./file-image";
 import FileTags from "@/components/file-tags";
@@ -54,6 +55,7 @@ export default function FileRow({
 }: FileRowProps) {
   const { rowHeight, dynamicClass, columns } = properties;
   const { downloadProgress, downloadSpeed } = useFileSpeed(file);
+  const { settings } = useSettings();
   const [hovered, setHovered] = useState(false);
   // Radix does not pass the click event to onCheckedChange, so remember
   // whether Shift was held for the click that is toggling the checkbox.
@@ -121,6 +123,20 @@ export default function FileRow({
         </span>
       ),
     status: <FileStatus file={file} />,
+    speed: (
+      <div className="flex flex-col items-center text-xs">
+        {file.downloadStatus === "downloading" && downloadSpeed > 0 ? (
+          <span>
+            {prettyBytes(downloadSpeed, {
+              bits: settings?.speedUnits === "bits",
+            })}
+            /s
+          </span>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        )}
+      </div>
+    ),
     tags: (
       <FileTags
         file={file}
