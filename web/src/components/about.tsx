@@ -134,8 +134,10 @@ export default function About() {
                 <div>
                   <p className="font-medium">{t("New release available")}</p>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    Version {latestVersion} is newer than your current{" "}
-                    {currentVersion} install.
+                    {t("Version {latest} is newer than your current {current} install.", {
+                      latest: latestVersion ?? "",
+                      current: currentVersion ?? "",
+                    })}
                   </p>
                 </div>
               </div>

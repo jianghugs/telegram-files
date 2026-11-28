@@ -574,6 +574,7 @@
   "User code": "用户码",
   "Username": "用户名",
   "Using passkeys instead of a password? Close this dialog, start over, and use": "使用通行密钥而非密码？请关闭此对话框，重新开始，并用",
+  "Version {latest} is newer than your current {current} install.": "版本 {latest} 比您当前的 {current} 安装更新。",
   "Video": "视频",
   "Video loading failed": "视频加载失败",
   "Video loading failed!": "视频加载失败！",
