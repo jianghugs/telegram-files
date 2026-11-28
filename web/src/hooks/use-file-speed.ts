@@ -6,7 +6,7 @@ import { env } from "@/env";
 import { useDebounce } from "use-debounce";
 
 export function useFileSpeed(file: TelegramFile) {
-  const fileId = file.id;
+  const uniqueId = file.uniqueId;
   const { lastJsonMessage } = useWebsocket();
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [downloadSpeed, setDownloadSpeed] = useState({
@@ -44,26 +44,28 @@ export function useFileSpeed(file: TelegramFile) {
       lastJsonMessage !== null &&
       lastJsonMessage.type === WebSocketMessageType.FILE_UPDATE
     ) {
-      const { file } = lastJsonMessage.data as { file: TDFile };
-      if (file.id !== fileId || !file.local) {
+      const { file: tdFile } = lastJsonMessage.data as { file: TDFile };
+      if (!tdFile.local || tdFile.remote?.uniqueId !== uniqueId) {
         return;
       }
 
       const timestamp = lastJsonMessage.timestamp;
-      const size = file.size === 0 ? file.expectedSize : file.size;
-      const downloadedSize = file.local.downloadedSize;
+      const size = tdFile.size === 0 ? tdFile.expectedSize : tdFile.size;
+      const downloadedSize = tdFile.local.downloadedSize;
 
-      setDownloadProgress((prev) => {
-        return Math.max(Math.min((downloadedSize / size) * 100, 100), prev);
-      });
+      if (size > 0) {
+        setDownloadProgress((prev) => {
+          return Math.max(Math.min((downloadedSize / size) * 100, 100), prev);
+        });
+      }
 
       setDownloadSpeed((prev) => {
-        const state = {
-          lastTimestamp: timestamp,
-          lastDownloadedSize: downloadedSize,
-        };
         if (prev.lastTimestamp === 0) {
-          return { ...state, speed: 0 };
+          return {
+            speed: 0,
+            lastTimestamp: timestamp,
+            lastDownloadedSize: downloadedSize,
+          };
         }
         const timeDiff = (timestamp - prev.lastTimestamp) / 1000;
         if (timeDiff <= 0 || downloadedSize <= prev.lastDownloadedSize) {
@@ -89,7 +91,7 @@ export function useFileSpeed(file: TelegramFile) {
     return () => {
       clearInterval(interval);
     };
-  }, [fileId, lastJsonMessage]);
+  }, [uniqueId, lastJsonMessage]);
 
   useEffect(() => {
     // Mock data
