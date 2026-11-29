@@ -1,7 +1,6 @@
 "use client";
 import { t } from "@/lib/i18n/locale";
 import React, {
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -159,16 +158,16 @@ export function FileTable({
     handleFilterChange,
     clearFilters,
     isLoading,
-    size,
     files,
-    handleLoadMore,
-    loadedCount,
-    totalCount,
+    page,
+    totalPages,
+    setPage,
   } = useFilesProps;
   const [currentViewFile, setCurrentViewFile] = useState<
     TelegramFile | undefined
   >();
   const [viewerOpen, setViewerOpen] = useState(false);
+  const [jumpPage, setJumpPage] = useState("");
   const handleHeaderSort = (field: SortFields) => {
     const currentSort = filters.sort;
     const currentOrder = filters.order ?? "desc";
@@ -205,35 +204,9 @@ export function FileTable({
     rowVirtual.measure();
   }, [rowHeight, rowVirtual]);
 
-  const maybeLoadMore = useCallback(() => {
-    const element = tableParentRef.current;
-    if (!element) {
-      return;
-    }
-
-    const distanceFromBottom =
-      element.scrollHeight - element.scrollTop - element.clientHeight;
-    const preloadDistance = Math.max(getRowHeightPX(rowHeight) * 6, 480);
-    if (distanceFromBottom <= preloadDistance) {
-      void handleLoadMore();
-    }
-  }, [handleLoadMore, rowHeight]);
-
   useEffect(() => {
-    const frame = window.requestAnimationFrame(maybeLoadMore);
-    return () => window.cancelAnimationFrame(frame);
-  }, [files.length, isLoading, maybeLoadMore]);
-
-  useEffect(() => {
-    const lastItem = virtualItems[virtualItems.length - 1];
-    if (!lastItem || files.length === 0) {
-      return;
-    }
-
-    if (lastItem.index >= files.length - 8) {
-      void handleLoadMore();
-    }
-  }, [files.length, handleLoadMore, virtualItems]);
+    tableParentRef.current?.scrollTo({ top: 0 });
+  }, [page]);
 
   useEffect(() => {
     if (files.length === 0 || !currentViewFile) {
@@ -330,11 +303,52 @@ export function FileTable({
             </>
           )}
         </div>
-        <div className="hidden items-center gap-4 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page <= 1}
+            onClick={() => setPage(page - 1)}
+          >
+            {t("Previous")}
+          </Button>
           <span className="text-sm text-muted-foreground">
-            {t("Loaded {count}", { count: loadedCount })}
-            {totalCount === undefined ? "" : ` / ${totalCount}`}
+            {t("Page {page} / {total}", { page, total: totalPages })}
           </span>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={page >= totalPages}
+            onClick={() => setPage(page + 1)}
+          >
+            {t("Next")}
+          </Button>
+          <form
+            className="flex items-center gap-1"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const target = Number(jumpPage);
+              if (
+                Number.isFinite(target) &&
+                target >= 1 &&
+                target <= totalPages
+              ) {
+                setPage(target);
+              }
+              setJumpPage("");
+            }}
+          >
+            <input
+              className="h-8 w-16 rounded-md border bg-background px-2 text-center text-sm"
+              value={jumpPage}
+              onChange={(e) => setJumpPage(e.target.value)}
+              inputMode="numeric"
+              aria-label={t("Jump to page")}
+            />
+            <Button type="submit" variant="outline" size="sm">
+              {t("Go")}
+            </Button>
+          </form>
           <TableColumnFilter
             columns={columns}
             onColumnConfigChange={(nextColumns) => {
@@ -372,7 +386,6 @@ export function FileTable({
         <div
           className="no-scrollbar relative h-full overflow-auto rounded-md border"
           ref={tableParentRef}
-          onScroll={maybeLoadMore}
         >
           <div className="sticky top-0 z-20 flex h-10 items-center border-b bg-background/90 text-sm text-muted-foreground backdrop-blur-sm">
             <div className="w-[30px] text-center">
@@ -423,7 +436,7 @@ export function FileTable({
               ) : null,
             )}
           </div>
-          {size === 1 && isLoading && (
+          {isLoading && (
             <div className="sticky left-1/2 top-0 z-10 flex h-full w-full items-center justify-center bg-accent">
               <DotmTriangle2
                 size={32}

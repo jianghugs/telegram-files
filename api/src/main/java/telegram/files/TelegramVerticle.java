@@ -330,18 +330,25 @@ public class TelegramVerticle extends AbstractVerticle {
             return FileRecordRetriever.getFiles(chatId, filter);
         } else {
             long messageThreadId = Convert.toLong(filter.get("messageThreadId"), 0L);
+            int limit = Math.max(1, Convert.toInt(filter.get("limit"), 20));
+            int page = Math.max(1, Convert.toInt(filter.get("page"), 1));
+            boolean idleOnly = Objects.equals(filter.get("downloadStatus"), FileRecord.DownloadStatus.idle.name());
+
             TdApi.SearchChatMessages searchChatMessages = new TdApi.SearchChatMessages();
             searchChatMessages.chatId = chatId;
             searchChatMessages.query = filter.get("search");
             searchChatMessages.fromMessageId = Convert.toLong(filter.get("fromMessageId"), 0L);
             searchChatMessages.offset = Convert.toInt(filter.get("offset"), 0);
-            searchChatMessages.limit = Convert.toInt(filter.get("limit"), 20);
+            searchChatMessages.limit = limit;
             searchChatMessages.filter = TdApiHelp.getSearchMessagesFilter(filter.get("type"));
             searchChatMessages.topicId = messageThreadId > 0 ? new TdApi.MessageTopicThread(messageThreadId) : null;
 
-            return (Objects.equals(filter.get("downloadStatus"), FileRecord.DownloadStatus.idle.name()) ?
-                    this.getIdleChatFiles(searchChatMessages, 0) :
-                    client.execute(searchChatMessages))
+            Future<TdApi.FoundChatMessages> pageResult = page > 1
+                    ? skipToPage(searchChatMessages, idleOnly, (page - 1) * limit)
+                            .compose(_ -> fetchChatFilesPage(searchChatMessages, idleOnly))
+                    : fetchChatFilesPage(searchChatMessages, idleOnly);
+
+            return pageResult
                     .compose(t -> {
                         preloadThumbnails(t)
                                 .onFailure(err -> log.debug("[%s] Preload thumbnails skipped: %s"
@@ -352,6 +359,48 @@ public class TelegramVerticle extends AbstractVerticle {
         }
     }
 
+    private Future<TdApi.FoundChatMessages> fetchChatFilesPage(TdApi.SearchChatMessages searchChatMessages, boolean idleOnly) {
+        return idleOnly ? getIdleChatFiles(searchChatMessages, 0) : client.execute(searchChatMessages);
+    }
+
+    /**
+     * Skips {@code toSkip} messages so a later page of results can be fetched. When {@code idleOnly}
+     * is true only messages that would actually be shown (idle files) are counted towards the skip.
+     */
+    private Future<Void> skipToPage(TdApi.SearchChatMessages searchChatMessages, boolean idleOnly, int toSkip) {
+        if (toSkip <= 0) {
+            return Future.succeededFuture();
+        }
+        int pageLimit = searchChatMessages.limit;
+        searchChatMessages.limit = Math.min(100, toSkip);
+        return client.execute(searchChatMessages).compose(found -> {
+            if (found.messages.length == 0 || found.nextFromMessageId == 0) {
+                searchChatMessages.limit = pageLimit;
+                return Future.succeededFuture();
+            }
+            int shown = idleOnly
+                    ? (int) Stream.of(found.messages).filter(TelegramVerticle::isIdleMessage).count()
+                    : found.messages.length;
+            searchChatMessages.fromMessageId = found.nextFromMessageId;
+            if (shown <= 0) {
+                return skipToPage(searchChatMessages, idleOnly, toSkip);
+            }
+            searchChatMessages.limit = pageLimit;
+            return skipToPage(searchChatMessages, idleOnly, toSkip - shown);
+        });
+    }
+
+    private static boolean isIdleMessage(TdApi.Message message) {
+        return TdApiHelp.getFileHandler(message)
+                .map(TdApiHelp.FileHandler::getFile)
+                .map(file -> file.local == null || (
+                        !file.local.isDownloadingActive
+                        && !file.local.isDownloadingCompleted
+                        && file.local.downloadedSize == 0
+                ))
+                .orElse(false);
+    }
+
     private Future<TdApi.FoundChatMessages> getIdleChatFiles(TdApi.SearchChatMessages searchChatMessages, int seq) {
         if (seq != 0) {
             // Increase the limit and reduce the number of requests
@@ -360,16 +409,7 @@ public class TelegramVerticle extends AbstractVerticle {
         return client.execute(searchChatMessages)
                 .compose(foundChatMessages -> {
                     TdApi.Message[] messages = Stream.of(foundChatMessages.messages)
-                            .filter(message ->
-                                    TdApiHelp.getFileHandler(message)
-                                            .map(TdApiHelp.FileHandler::getFile)
-                                            .map(file -> file.local == null || (
-                                                    !file.local.isDownloadingActive
-                                                    && !file.local.isDownloadingCompleted
-                                                    && file.local.downloadedSize == 0
-                                            ))
-                                            .orElse(false)
-                            )
+                            .filter(TelegramVerticle::isIdleMessage)
                             .toArray(TdApi.Message[]::new);
                     if (ArrayUtil.isEmpty(messages) && foundChatMessages.nextFromMessageId != 0) {
                         searchChatMessages.fromMessageId = foundChatMessages.nextFromMessageId;

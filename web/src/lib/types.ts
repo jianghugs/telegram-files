@@ -146,7 +146,13 @@ export type TDFile = {
   };
 };
 
-export type SortFields = "date" | "completion_date" | "size" | "reaction_count";
+export type SortFields =
+  | "date"
+  | "completion_date"
+  | "size"
+  | "reaction_count"
+  | "file_name"
+  | "type";
 
 export type FileFilter = {
   search: string;

@@ -96,10 +96,13 @@ public class FileRepositoryImpl extends AbstractSqlRepository implements FileRep
 
         Long fromMessageId = Convert.toLong(filter.get("fromMessageId"), 0L);
         int limit = Convert.toInt(filter.get("limit"), 20);
+        int page = Math.max(0, Convert.toInt(filter.get("page"), 0));
+        int offset = Math.max(0, (page - 1) * limit);
 
         String whereClause = "type != 'thumbnail'";
         Map<String, Object> params = new HashMap<>();
         params.put("limit", limit);
+        params.put("offset", offset);
         if (chatId != 0) {
             whereClause += " AND chat_id = #{chatId}";
             params.put("chatId", chatId);
@@ -202,7 +205,7 @@ public class FileRepositoryImpl extends AbstractSqlRepository implements FileRep
         return Future.all(
                 SqlTemplate
                         .forQuery(sqlClient, """
-                                SELECT * FROM file_record WHERE %s ORDER BY %s LIMIT #{limit}
+                                SELECT * FROM file_record WHERE %s ORDER BY %s LIMIT #{limit} OFFSET #{offset}
                                 """.formatted(whereClause, orderBy))
                         .mapTo(FileRecord.ROW_MAPPER)
                         .execute(params)

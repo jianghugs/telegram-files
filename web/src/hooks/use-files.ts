@@ -7,7 +7,7 @@ import {
   type Thumbnail,
   type TransferStatus,
 } from "@/lib/types";
-import useSWRInfinite from "swr/infinite";
+import useSWR from "swr";
 import { useWebsocket } from "@/hooks/use-websocket";
 import { WebSocketMessageType } from "@/lib/websocket-types";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -22,6 +22,8 @@ const DEFAULT_FILTERS: FileFilter = {
   seedOnly: false,
   tags: [],
 };
+
+const PAGE_SIZE = 50;
 
 type FileResponse = {
   files: TelegramFile[];
@@ -74,63 +76,47 @@ export function useFiles(
     "telegramFileListFilter",
     { ...DEFAULT_FILTERS, offline: noAccountSpecified },
   );
-  const getKey = (page: number, previousPageData: FileResponse) => {
-    const params = new URLSearchParams({
-      ...(filters.search && {
-        search: window.encodeURIComponent(filters.search),
-      }),
-      ...(filters.type && { type: filters.type }),
-      ...(filters.downloadStatus && { downloadStatus: filters.downloadStatus }),
-      ...(filters.transferStatus && { transferStatus: filters.transferStatus }),
-      ...(filters.offline && { offline: "true" }),
-      ...(noAccountSpecified && filters.seedOnly && { seedOnly: "true" }),
-      ...(Array.isArray(filters.tags) && filters.tags.length > 0 && {
-        tags: filters.tags.join(","),
-      }),
-      ...(messageThreadId && { messageThreadId: messageThreadId.toString() }),
-      ...(link && { link: window.encodeURIComponent(link) }),
-      ...(filters.dateType && { dateType: filters.dateType }),
-      ...(Array.isArray(filters.dateRange) &&
-        filters.dateRange.length > 0 && { dateRange: filters.dateRange.join(",") }),
-      ...(Array.isArray(filters.sizeRange) &&
-        filters.sizeRange.length > 0 && { sizeRange: filters.sizeRange.join(",") }),
-      ...(filters.sizeUnit && { sizeUnit: filters.sizeUnit }),
-    });
-
-    if (page === 0) {
-      return `${url}?${params.toString()}`;
-    }
-
-    if (!previousPageData) {
-      return null;
-    }
-
-    if (noAccountSpecified && filters.seedOnly) {
-      params.set(
-        "seedOffset",
-        (previousPageData.nextSeedOffset ?? 0).toString(),
-      );
-    } else {
-      params.set(
-        "fromMessageId",
-        previousPageData.nextFromMessageId.toString(),
-      );
-    }
-    return `${url}?${params.toString()}`;
-  };
+  const [page, setPage] = useState(1);
+  const params = new URLSearchParams({
+    limit: String(PAGE_SIZE),
+    page: String(page),
+    ...(filters.search && {
+      search: window.encodeURIComponent(filters.search),
+    }),
+    ...(filters.type && { type: filters.type }),
+    ...(filters.downloadStatus && { downloadStatus: filters.downloadStatus }),
+    ...(filters.transferStatus && { transferStatus: filters.transferStatus }),
+    ...(filters.offline && { offline: "true" }),
+    ...(noAccountSpecified && filters.seedOnly && { seedOnly: "true" }),
+    ...(Array.isArray(filters.tags) && filters.tags.length > 0 && {
+      tags: filters.tags.join(","),
+    }),
+    ...(messageThreadId && { messageThreadId: messageThreadId.toString() }),
+    ...(link && { link: window.encodeURIComponent(link) }),
+    ...(filters.dateType && { dateType: filters.dateType }),
+    ...(Array.isArray(filters.dateRange) &&
+      filters.dateRange.length > 0 && { dateRange: filters.dateRange.join(",") }),
+    ...(Array.isArray(filters.sizeRange) &&
+      filters.sizeRange.length > 0 && { sizeRange: filters.sizeRange.join(",") }),
+    ...(filters.sizeUnit && { sizeUnit: filters.sizeUnit }),
+  });
 
   const {
-    data: pages,
+    data,
     isLoading,
     isValidating,
-    size,
-    setSize,
     error,
     mutate,
-  } = useSWRInfinite<FileResponse, Error>(getKey, {
-    revalidateFirstPage: false,
+  } = useSWR<FileResponse, Error>(`${url}?${params.toString()}`, {
     keepPreviousData: true,
   });
+
+  // Files that are downloading right now; pinned to the top of the first page.
+  const { data: downloadingData } = useSWR<FileResponse>(
+    noAccountSpecified
+      ? null
+      : `/files?downloadStatus=downloading&limit=${PAGE_SIZE}`,
+  );
 
   const [debounceLoading] = useDebounce(isLoading || isValidating, 500, {
     leading: true,
@@ -242,10 +228,10 @@ export function useFiles(
   }, [filters.offline, noAccountSpecified, setFilters]);
 
   const files = useMemo(() => {
-    if (!pages) return [];
     const files: TelegramFile[] = [];
-    pages.forEach((page) => {
-      page.files.forEach((file) => {
+    const seenUniqueIds = new Set<string>();
+    const append = (file: TelegramFile) => {
+        if (seenUniqueIds.has(file.uniqueId)) return;
         if (file.originalDeleted && latestFilesStatus[file.uniqueId]?.removed) {
           return;
         }
@@ -319,8 +305,18 @@ export function useFiles(
           return;
         }
         files.push(merged);
-      });
-    });
+        seenUniqueIds.add(file.uniqueId);
+    };
+
+    // Pin files that are downloading right now to the top of the first page.
+    if (page === 1 && !noAccountSpecified && downloadingData?.files) {
+      downloadingData.files
+        .filter((file) => accountId === "-1" || file.telegramId === Number(accountId))
+        .forEach(append);
+    }
+
+    (data?.files ?? []).forEach(append);
+
     const sortField = filters.sort;
     const sortOrder = filters.order ?? "desc";
     files.sort((a, b) => {
@@ -369,7 +365,11 @@ export function useFiles(
     });
     return files;
   }, [
-    pages,
+    data,
+    downloadingData,
+    page,
+    accountId,
+    noAccountSpecified,
     latestFilesStatus,
     filters.downloadStatus,
     filters.transferStatus,
@@ -377,34 +377,17 @@ export function useFiles(
     filters.order,
   ]);
 
-  const hasMore = useMemo(() => {
-    if (!pages || pages.length === 0) return true;
+  const totalPages = useMemo(() => {
+    const count = data?.count;
+    if (!count || count <= 0) return 1;
+    return Math.max(1, Math.ceil(count / PAGE_SIZE));
+  }, [data]);
 
-    const fetchedCount = pages.reduce((acc, d) => acc + d.files.length, 0);
-    const lastPage = pages[pages.length - 1];
-    let hasMore = false;
-    if (lastPage) {
-      if (lastPage.hasMore !== undefined) return lastPage.hasMore;
-      const count = lastPage.count;
-      hasMore = count > fetchedCount && lastPage.nextFromMessageId !== 0;
-    }
-    return hasMore;
-  }, [pages]);
-
-  const totalCount = useMemo(() => {
-    if (!pages || pages.length === 0) return undefined;
-    for (let index = pages.length - 1; index >= 0; index -= 1) {
-      const count = pages[index]?.count;
-      if (count !== undefined) {
-        return count;
-      }
-    }
-    return undefined;
-  }, [pages]);
+  const hasMore = page < totalPages;
 
   const handleLoadMore = async () => {
     if (isLoading || isValidating || !hasMore || error) return;
-    await setSize(size + 1);
+    setPage((prev) => Math.min(totalPages, prev + 1));
   };
 
   const handleFilterChange = async (newFilters: FileFilter) => {
@@ -418,11 +401,12 @@ export function useFiles(
       return;
     }
     setFilters(newFilters);
-    await setSize(1);
+    setPage(1);
   };
 
   const updateSort = async (sort: SortFields, order: "asc" | "desc") => {
     setFilters((prev) => ({ ...DEFAULT_FILTERS, ...prev, sort, order }));
+    setPage(1);
   };
 
   const updateField = async (
@@ -431,9 +415,7 @@ export function useFiles(
   ) => {
     setLatestFileStatus((prev) => {
       const existing = prev[uniqueId];
-      const currentFile = pages
-        ?.flatMap((p) => p.files)
-        .find((f) => f.uniqueId === uniqueId);
+      const currentFile = data?.files.find((f) => f.uniqueId === uniqueId);
       return {
         ...prev,
         [uniqueId]: {
@@ -508,23 +490,20 @@ export function useFiles(
         },
       };
     });
-    await mutate((pages) => {
-      if (!pages) return [];
+    await mutate((current) => {
+      if (!current) return current;
 
-      return pages.map((page) => {
-        const newFiles = page.files.map((file) =>
+      return {
+        ...current,
+        files: current.files.map((file) =>
           file.uniqueId === uniqueId ? { ...file, ...patch } : file,
-        );
-        return {
-          ...page,
-          files: newFiles,
-        };
-      });
+        ),
+      };
     }, false);
   };
 
   return {
-    size,
+    size: 1,
     files,
     filters,
     isLoading: debounceLoading,
@@ -534,7 +513,11 @@ export function useFiles(
     clearFilters,
     handleLoadMore,
     hasMore,
+    page,
+    totalPages,
+    pageSize: PAGE_SIZE,
+    setPage,
     loadedCount: files.length,
-    totalCount,
+    totalCount: data?.count,
   };
 }
