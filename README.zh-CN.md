@@ -65,32 +65,13 @@
 
 开始使用 telegram-files 之前，需要先在 [Telegram API](https://my.telegram.org/apps) 页面申请 api id 和 api hash。
 
-**⚡ Docker 一键脚本（推荐）**
+**⚡ 本地构建（推荐）**
 
-运行交互式脚本安装、配置、停止或更新 `telegram-files`（支持系统：Linux amd64/arm64）：
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/jianghugs/telegram-files/main/scripts/deploy.sh | bash
-```
-
-<details closed>
-<summary>脚本命令用法</summary>
-
-也可以直接运行子命令：
+从源码构建镜像并在本地运行（不拉取任何远程镜像）：
 
 ```sh
-./scripts/deploy.sh start    # 安装并启动服务
-./scripts/deploy.sh stop     # 停止服务
-./scripts/deploy.sh update   # 拉取最新镜像并重启
-./scripts/deploy.sh restart  # 重启服务
-./scripts/deploy.sh status   # 查看容器状态
-./scripts/deploy.sh logs     # 查看实时日志
-./scripts/deploy.sh config   # 修改环境配置
+docker build -f Dockerfile.local -t telegram-files:local .
 ```
-
-</details>
-
-<br>
 
 **使用 `docker`**
 &nbsp; [<img align="center" src="https://img.shields.io/badge/Docker-2CA5E0.svg?style={badge_style}&logo=docker&logoColor=white" />](https://www.docker.com/)
@@ -106,7 +87,7 @@ docker run -d \
   -e TELEGRAM_API_HASH=${TELEGRAM_API_HASH} \
   -p 6543:80 \
   -v ./data:/app/data \
-  ghcr.io/jarvis2f/telegram-files:latest
+  telegram-files:local
 ```
 
 **使用 `docker-compose`**
@@ -114,7 +95,7 @@ docker run -d \
 将 [docker-compose.yaml](docker-compose.yaml) 和 [.env.example](.env.example) 复制到你的项目目录，然后运行：
 
 ```sh
-docker-compose up -d
+docker compose up -d --build
 ```
 
 **安装到 unRaid**
@@ -184,7 +165,7 @@ cd api
 &nbsp; [<img align="center" src="https://img.shields.io/badge/Docker-2CA5E0.svg?style={badge_style}&logo=docker&logoColor=white" />](https://www.docker.com/)
 
 ```sh
-docker build -t jarvis2f/telegram-files .
+docker build -f Dockerfile.local -t telegram-files:local .
 ```
 
 ## 📌 项目路线图
@@ -262,7 +243,7 @@ docker run --rm \
   -e APP_ROOT=${APP_ROOT:-/app/data} \
   -e TELEGRAM_API_ID=${TELEGRAM_API_ID} \
   -e TELEGRAM_API_HASH=${TELEGRAM_API_HASH} \
-  ghcr.io/jarvis2f/telegram-files:latest ${Maintenance Command}
+  telegram-files:local ${Maintenance Command}
 ```
 
 **维护命令：**

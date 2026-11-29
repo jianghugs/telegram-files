@@ -1,7 +1,10 @@
 services:
   telegram-files:
     container_name: telegram-files
-    image: ghcr.io/jarvis2f/telegram-files:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: Dockerfile.local
+    image: telegram-files:local
     restart: always
     depends_on:
       telegram-files-postgres:

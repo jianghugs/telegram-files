@@ -66,32 +66,13 @@
 Before getting started with telegram-files, you should apply a telegram api id and hash. You can apply for it on
 the [Telegram API](https://my.telegram.org/apps) page.
 
-**⚡ Docker Script (Recommended)**
+**⚡ Local Build (Recommended)**
 
-Run the interactive script to install, configure, stop, or update `telegram-files` (Supported OS: Linux amd64/arm64):
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/jianghugs/telegram-files/main/scripts/deploy.sh | bash
-```
-
-<details closed>
-<summary>Script Command Usages</summary>
-
-You can also run subcommands directly:
+Build the image from source and run it locally (no registry pull):
 
 ```sh
-./scripts/deploy.sh start    # Install & start service
-./scripts/deploy.sh stop     # Stop service
-./scripts/deploy.sh update   # Pull latest image & restart
-./scripts/deploy.sh restart  # Restart service
-./scripts/deploy.sh status   # Check container status
-./scripts/deploy.sh logs     # View live logs
-./scripts/deploy.sh config   # Modify environment configuration
+docker build -f Dockerfile.local -t telegram-files:local .
 ```
-
-</details>
-
-<br>
 
 **Using `docker`**
 &nbsp; [<img align="center" src="https://img.shields.io/badge/Docker-2CA5E0.svg?style={badge_style}&logo=docker&logoColor=white" />](https://www.docker.com/)
@@ -107,7 +88,7 @@ docker run -d \
   -e TELEGRAM_API_HASH=${TELEGRAM_API_HASH} \
   -p 6543:80 \
   -v ./data:/app/data \
-  ghcr.io/jarvis2f/telegram-files:latest
+  telegram-files:local
 ```
 
 **Using `docker-compose`**
@@ -115,7 +96,7 @@ docker run -d \
 Copy [docker-compose.yaml](docker-compose.yaml) and [.env.example](.env.example) to your project directory and run the following command:
 
 ```sh
-docker-compose up -d
+docker compose up -d --build
 ```
 
 **Install on unRaid**
@@ -188,7 +169,7 @@ cd api
 &nbsp; [<img align="center" src="https://img.shields.io/badge/Docker-2CA5E0.svg?style={badge_style}&logo=docker&logoColor=white" />](https://www.docker.com/)
 
 ```sh
-docker build -t jarvis2f/telegram-files .
+docker build -f Dockerfile.local -t telegram-files:local .
 ```
 
 ## 📌 Project Roadmap
@@ -273,7 +254,7 @@ docker run --rm \
   -e APP_ROOT=${APP_ROOT:-/app/data} \
   -e TELEGRAM_API_ID=${TELEGRAM_API_ID} \
   -e TELEGRAM_API_HASH=${TELEGRAM_API_HASH} \
-  ghcr.io/jarvis2f/telegram-files:latest ${Maintenance Command}
+  telegram-files:local ${Maintenance Command}
 ```
 
 **Maintenance Command:**
