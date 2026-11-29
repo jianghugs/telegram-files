@@ -113,9 +113,7 @@ export function useFiles(
 
   // Files that are downloading right now; pinned to the top of the first page.
   const { data: downloadingData } = useSWR<FileResponse>(
-    noAccountSpecified
-      ? null
-      : `/files?downloadStatus=downloading&limit=${PAGE_SIZE}`,
+    `/files?downloadStatus=downloading&limit=${PAGE_SIZE}`,
   );
 
   const [debounceLoading] = useDebounce(isLoading || isValidating, 500, {
@@ -309,7 +307,7 @@ export function useFiles(
     };
 
     // Pin files that are downloading right now to the top of the first page.
-    if (page === 1 && !noAccountSpecified && downloadingData?.files) {
+    if (page === 1 && downloadingData?.files) {
       downloadingData.files
         .filter((file) => accountId === "-1" || file.telegramId === Number(accountId))
         .forEach(append);
