@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   type DownloadStatus,
   type FileFilter,
+  type SortFields,
   type TelegramFile,
   type Thumbnail,
   type TransferStatus,
@@ -83,17 +84,17 @@ export function useFiles(
       ...(filters.transferStatus && { transferStatus: filters.transferStatus }),
       ...(filters.offline && { offline: "true" }),
       ...(noAccountSpecified && filters.seedOnly && { seedOnly: "true" }),
-      ...(filters.tags.length > 0 && {
+      ...(Array.isArray(filters.tags) && filters.tags.length > 0 && {
         tags: filters.tags.join(","),
       }),
       ...(messageThreadId && { messageThreadId: messageThreadId.toString() }),
       ...(link && { link: window.encodeURIComponent(link) }),
       ...(filters.dateType && { dateType: filters.dateType }),
-      ...(filters.dateRange && { dateRange: filters.dateRange.join(",") }),
-      ...(filters.sizeRange && { sizeRange: filters.sizeRange.join(",") }),
+      ...(Array.isArray(filters.dateRange) &&
+        filters.dateRange.length > 0 && { dateRange: filters.dateRange.join(",") }),
+      ...(Array.isArray(filters.sizeRange) &&
+        filters.sizeRange.length > 0 && { sizeRange: filters.sizeRange.join(",") }),
       ...(filters.sizeUnit && { sizeUnit: filters.sizeUnit }),
-      ...(filters.sort && { sort: filters.sort }),
-      ...(filters.order && { order: filters.order }),
     });
 
     if (page === 0) {
@@ -114,19 +115,6 @@ export function useFiles(
         "fromMessageId",
         previousPageData.nextFromMessageId.toString(),
       );
-    }
-    if (filters.offline && previousPageData.files.length > 0) {
-      const lastFile =
-        previousPageData.files[previousPageData.files.length - 1];
-      if (filters.sort === "size") {
-        params.set("fromSortField", lastFile!.size.toString());
-      } else if (filters.sort === "completion_date") {
-        params.set("fromSortField", lastFile!.completionDate.toString());
-      } else if (filters.sort === "date") {
-        params.set("fromSortField", lastFile!.date.toString());
-      } else if (filters.sort === "reaction_count") {
-        params.set("fromSortField", lastFile!.reactionCount.toString());
-      }
     }
     return `${url}?${params.toString()}`;
   };
@@ -246,6 +234,7 @@ export function useFiles(
   useEffect(() => {
     if (noAccountSpecified && !filters.offline) {
       setFilters((prev) => ({
+        ...DEFAULT_FILTERS,
         ...prev,
         offline: true,
       }));
@@ -332,6 +321,48 @@ export function useFiles(
         files.push(merged);
       });
     });
+    const sortField = filters.sort;
+    const sortOrder = filters.order ?? "desc";
+    files.sort((a, b) => {
+      // Always pin files that are downloading to the top.
+      const aGroup = a.downloadStatus === "downloading" ? 0 : 1;
+      const bGroup = b.downloadStatus === "downloading" ? 0 : 1;
+      if (aGroup !== bGroup) return aGroup - bGroup;
+
+      if (!sortField) return b.messageId - a.messageId;
+
+      let cmp = 0;
+      switch (sortField) {
+        case "size":
+          cmp = a.size - b.size;
+          break;
+        case "date":
+          cmp = a.date - b.date;
+          break;
+        case "completion_date":
+          cmp = (a.completionDate || 0) - (b.completionDate || 0);
+          break;
+        case "reaction_count":
+          cmp = a.reactionCount - b.reactionCount;
+          break;
+        case "file_name":
+          cmp = (a.fileName || a.caption || "").localeCompare(
+            b.fileName || b.caption || "",
+            undefined,
+            { numeric: true, sensitivity: "base" },
+          );
+          break;
+        case "type":
+          cmp = (a.type || "").localeCompare(b.type || "", undefined, {
+            sensitivity: "base",
+          });
+          break;
+        default:
+          cmp = a.messageId - b.messageId;
+      }
+      if (cmp === 0) cmp = b.messageId - a.messageId;
+      return sortOrder === "asc" ? cmp : -cmp;
+    });
     files.forEach((file, index) => {
       file.prev = files[index - 1];
       file.next = files[index + 1];
@@ -342,6 +373,8 @@ export function useFiles(
     latestFilesStatus,
     filters.downloadStatus,
     filters.transferStatus,
+    filters.sort,
+    filters.order,
   ]);
 
   const hasMore = useMemo(() => {
@@ -386,6 +419,10 @@ export function useFiles(
     }
     setFilters(newFilters);
     await setSize(1);
+  };
+
+  const updateSort = async (sort: SortFields, order: "asc" | "desc") => {
+    setFilters((prev) => ({ ...DEFAULT_FILTERS, ...prev, sort, order }));
   };
 
   const updateField = async (
@@ -492,6 +529,7 @@ export function useFiles(
     filters,
     isLoading: debounceLoading,
     updateField,
+    updateSort,
     handleFilterChange,
     clearFilters,
     handleLoadMore,

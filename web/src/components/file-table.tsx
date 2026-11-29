@@ -23,7 +23,7 @@ import { cn } from "@/lib/utils";
 import FileNotFount from "@/components/file-not-found";
 import FileRow from "@/components/file-row";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { type TelegramFile } from "@/lib/types";
+import { type SortFields, type TelegramFile } from "@/lib/types";
 import { isEqual } from "lodash";
 import FileViewer from "@/components/file-viewer";
 import FileFilters from "./file-filters";
@@ -106,6 +106,13 @@ const COLUMNS: Column[] = [
   },
 ];
 
+const SORTABLE_COLUMNS: Partial<Record<string, SortFields>> = {
+  content: "file_name",
+  type: "type",
+  size: "size",
+  extra: "date",
+};
+
 interface FileTableProps {
   accountId: string;
   chatId: string;
@@ -148,6 +155,7 @@ export function FileTable({
   const {
     filters,
     updateField,
+    updateSort,
     handleFilterChange,
     clearFilters,
     isLoading,
@@ -161,6 +169,16 @@ export function FileTable({
     TelegramFile | undefined
   >();
   const [viewerOpen, setViewerOpen] = useState(false);
+  const handleHeaderSort = (field: SortFields) => {
+    const currentSort = filters.sort;
+    const currentOrder = filters.order ?? "desc";
+    if (currentSort === field) {
+      updateSort(field, currentOrder === "asc" ? "desc" : "asc");
+    } else {
+      updateSort(field, field === "size" || field === "date" ? "desc" : "asc");
+    }
+  };
+
   const rowVirtual = useVirtualizer({
     useFlushSync: false,
     count: files.length,
@@ -296,7 +314,11 @@ export function FileTable({
           ) : (
             <>
               <Badge variant="outline" className="flex h-full bg-accent">
-                {t(filters.type.charAt(0).toUpperCase() + filters.type.slice(1))}
+                {t(
+                  filters.type
+                    ? filters.type.charAt(0).toUpperCase() + filters.type.slice(1)
+                    : "Media",
+                )}
               </Badge>
               <FileFilters
                 telegramId={accountId}
@@ -375,6 +397,25 @@ export function FileTable({
                         {t(col.label)}
                       </span>
                     </TooltipWrapper>
+                  ) : SORTABLE_COLUMNS[col.id] ? (
+                    <button
+                      type="button"
+                      onClick={() => handleHeaderSort(SORTABLE_COLUMNS[col.id]!)}
+                      className={cn(
+                        "inline-flex items-center gap-0.5 transition-colors hover:text-foreground",
+                        filters.sort === SORTABLE_COLUMNS[col.id] &&
+                          "text-foreground",
+                      )}
+                    >
+                      {t(col.label)}
+                      <span className="text-[10px] leading-none">
+                        {filters.sort === SORTABLE_COLUMNS[col.id]
+                          ? filters.order === "asc"
+                            ? "▲"
+                            : "▼"
+                          : "↕"}
+                      </span>
+                    </button>
                   ) : (
                     t(col.label)
                   )}
