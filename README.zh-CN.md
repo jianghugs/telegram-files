@@ -94,13 +94,13 @@ docker run -d \
 docker compose up -d --build
 ```
 
-compose 会用 [Dockerfile.local](Dockerfile.local) 在本地构建镜像。如果想直接用已发布的镜像，把 `telegram-files`
+compose 会用 [Dockerfile](Dockerfile) 在本地构建镜像。如果想直接用已发布的镜像，把 `telegram-files`
 服务的 `build:` 段换成 `image: jianghugs/telegram-files:0.4.1`。
 
 **⚡ 从源码构建**
 
 ```sh
-docker build -f Dockerfile.local -t telegram-files:local .
+docker build -t telegram-files:local .
 ```
 
 > **安全提示：** 管理接口、文件预览和 WebSocket 都需要管理员会话。对外暴露服务前，请使用 HTTPS、配置
@@ -205,7 +205,7 @@ cd api
 **使用 `docker`**（完整服务）
 
 ```sh
-docker build -f Dockerfile.local -t telegram-files:local .
+docker build -t telegram-files:local .
 ```
 
 预编译的 TDLib 原生库已提交在 `tdlib/linux_amd64` 与 `tdlib/linux_arm64`，构建镜像不需要自行编译 TDLib。

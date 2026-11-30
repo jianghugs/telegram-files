@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-# Local-test build: compiles web and api from source, no registry pulls.
+# Builds web and api from source; no registry pulls.
 # Runtime keeps the full JDK (no jlink) for simplicity.
 
 FROM node:22-bookworm-slim AS web-builder

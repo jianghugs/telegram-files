@@ -3,7 +3,6 @@ services:
     container_name: telegram-files
     build:
       context: .
-      dockerfile: Dockerfile.local
     image: telegram-files:local
     restart: always
     depends_on:

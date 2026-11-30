@@ -95,14 +95,14 @@ Telegram credentials in `.env`, then:
 docker compose up -d --build
 ```
 
-The compose file builds the image locally from [Dockerfile.local](Dockerfile.local). If you want to run the published
+The compose file builds the image locally from [Dockerfile](Dockerfile). If you want to run the published
 image instead, replace the `build:` block of the `telegram-files` service with
 `image: jianghugs/telegram-files:0.4.1`.
 
 **⚡ Building from source**
 
 ```sh
-docker build -f Dockerfile.local -t telegram-files:local .
+docker build -t telegram-files:local .
 ```
 
 > **Security note:** Management APIs, file previews, and WebSockets require an administrator session. Use HTTPS,
@@ -215,7 +215,7 @@ cd api
 **Using `docker`** (full stack)
 
 ```sh
-docker build -f Dockerfile.local -t telegram-files:local .
+docker build -t telegram-files:local .
 ```
 
 The prebuilt TDLib natives are committed under `tdlib/linux_amd64` and `tdlib/linux_arm64`, so no TDLib compilation is
