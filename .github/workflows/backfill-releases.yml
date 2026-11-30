@@ -1,0 +1,32 @@
+name: backfill-releases
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/backfill-releases.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create missing releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          for v in 0.4.2 0.4.3 0.4.4; do
+            if gh release view "$v" >/dev/null 2>&1; then
+              echo "release $v already exists"
+              continue
+            fi
+            gh release create "$v" --title "$v" --generate-notes
+            echo "created $v"
+          done
