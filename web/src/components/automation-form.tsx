@@ -530,7 +530,7 @@ const PolicyLegends: Record<
     description: (
       <div className="flex flex-col gap-2">
         <p className="text-sm">
-          Transfer files to folders based on the file type. <br />{t("All account files will be transferred to the same folder.")}</p>
+          {t("Transfer files to folders based on the file type.")}</p>
         <p className="text-xs text-muted-foreground">{t("Example:")}</p>
         <p className="inline-block rounded bg-muted px-2 py-1 text-xs text-muted-foreground">
           {"/${Destination Folder}/${File Type}/${file}"}
@@ -566,12 +566,12 @@ const PolicyLegends: Record<
   RENAME: {
     title: t("Rename"),
     description:
-      "This strategy will rename the file, add a serial number after the file name, and then move the file to the destination folder",
+      t("This strategy will rename the file, add a serial number after the file name, and then move the file to the destination folder"),
   },
   HASH: {
     title: t("Hash"),
     description:
-      "Calculate the hash (md5) of the file and compare with the existing file, if the hash is the same, delete the original file and set the local path to the existing file, otherwise, move the file",
+      t("Calculate the hash (md5) of the file and compare with the existing file, if the hash is the same, delete the original file and set the local path to the existing file, otherwise, move the file"),
   },
 };
 
@@ -601,7 +601,7 @@ function PolicySelect({ policyType, value, onChange }: PolicySelectProps) {
           aria-label={t("Select a policy")}
           className="w-full justify-between"
         >
-          {value ?? "Select a policy..."}
+          {value ?? t("Select a policy")}
           <ChevronsUpDown className="opacity-50" />
         </Button>
       </PopoverTrigger>
