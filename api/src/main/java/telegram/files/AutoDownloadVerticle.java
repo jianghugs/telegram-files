@@ -17,6 +17,7 @@ import telegram.files.repository.SettingAutoRecords;
 import telegram.files.repository.SettingKey;
 import telegram.files.repository.SettingTimeLimitedDownload;
 
+import java.io.File;
 import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.LinkedList;
@@ -55,6 +56,9 @@ public class AutoDownloadVerticle extends AbstractVerticle {
     private int limit = DEFAULT_LIMIT;
 
     private SettingTimeLimitedDownload timeLimited;
+
+    // Set once free disk space drops below Config.MIN_FREE_GB; cleared when it recovers to Config.RESUME_FREE_GB.
+    private volatile boolean diskSpacePaused = false;
 
     public AutoDownloadVerticle() {
         this.autoRecords = AutomationsHolder.INSTANCE.autoRecords();
@@ -102,6 +106,9 @@ public class AutoDownloadVerticle extends AbstractVerticle {
                                     log.debug("Auto download time limited! Skip download.");
                                     return;
                                 }
+                                if (!hasDiskSpace()) {
+                                    return;
+                                }
                                 waitingDownloadMessages.keySet().forEach(this::download);
                             });
 
@@ -111,16 +118,49 @@ public class AutoDownloadVerticle extends AbstractVerticle {
                             |Download interval: %s ms
                             |Download limit: %s per telegram account!
                             |Time limit: %s
+                            |Min free space: %s
                             |Auto chats: %s
                             """.formatted(HISTORY_SCAN_INTERVAL,
                             DOWNLOAD_INTERVAL,
                             limit,
                             timeLimited == null ? "" : Json.encode(timeLimited),
+                            Config.MIN_FREE_GB <= 0
+                                    ? "disabled"
+                                    : Config.MIN_FREE_GB + " GiB (resume at " + Config.RESUME_FREE_GB + " GiB)",
                             autoRecords.getDownloadEnabledItems().size()));
 
                     startPromise.complete();
                 })
                 .onFailure(startPromise::fail);
+    }
+
+    /**
+     * Space guard: never starts new downloads while free space on APP_ROOT is below
+     * Config.MIN_FREE_GB; in-flight downloads keep running. Hysteresis against Config.RESUME_FREE_GB.
+     */
+    private boolean hasDiskSpace() {
+        int minFreeGb = Config.MIN_FREE_GB;
+        if (minFreeGb <= 0) {
+            return true;
+        }
+        int resumeGb = Math.max(Config.RESUME_FREE_GB, minFreeGb);
+        long freeGb = new File(Config.APP_ROOT).getUsableSpace() / (1024L * 1024L * 1024L);
+        if (diskSpacePaused) {
+            if (freeGb < resumeGb) {
+                return false;
+            }
+            diskSpacePaused = false;
+            log.info("Disk space recovered: " + freeGb + " GiB free (resume threshold " + resumeGb
+                    + " GiB), resume auto download.");
+            return true;
+        }
+        if (freeGb < minFreeGb) {
+            diskSpacePaused = true;
+            log.warn("Low disk space: " + freeGb + " GiB free, below " + minFreeGb
+                    + " GiB. Skip auto download until free space reaches " + resumeGb + " GiB.");
+            return false;
+        }
+        return true;
     }
 
     @Override

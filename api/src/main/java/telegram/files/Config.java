@@ -81,6 +81,16 @@ public class Config {
             )
     );
 
+    // Auto download stops when free space on APP_ROOT drops below MIN_FREE_GB,
+    // and resumes once it is back above RESUME_FREE_GB. 0 disables the guard.
+    public static final int MIN_FREE_GB = Convert.toInt(
+            System.getenv("MIN_FREE_GB"), 10
+    );
+
+    public static final int RESUME_FREE_GB = Convert.toInt(
+            System.getenv("RESUME_FREE_GB"), 15
+    );
+
     public static final int AUTH_LOGIN_ATTEMPTS_PER_MINUTE = Convert.toInt(
             System.getenv("AUTH_LOGIN_ATTEMPTS_PER_MINUTE"), 10
     );

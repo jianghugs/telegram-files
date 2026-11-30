@@ -148,6 +148,8 @@ matter most:
 | `HTTP_ALLOWED_ORIGINS` | — | Extra allowed origins for the UI |
 | `AUTH_LOGIN_ATTEMPTS_PER_MINUTE` | `10` | Login rate limit |
 | `FILE_READS_PER_MINUTE` | `120` | File read rate limit |
+| `MIN_FREE_GB` | `10` | Stop starting new auto downloads when free space on `APP_ROOT` drops below this value (GiB); `0` disables the guard |
+| `RESUME_FREE_GB` | `15` | Resume auto downloads once free space is back above this value (GiB) |
 | `FILE_MISSING_CHECK_INTERVAL_SECONDS` | `600` | Remove completed records whose local file no longer exists; check interval in seconds, `0` disables |
 | `PUID` / `PGID` | `0` | Owner of the files inside the mounted volume |
 | `NGINX_PORT` | `80` | Port the bundled Nginx listens on |
