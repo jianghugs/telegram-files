@@ -136,7 +136,7 @@ export default function AccountCreator({
       return await request(key, {
         method: "POST",
         body: JSON.stringify({
-          proxyName: proxyName,
+          proxyName: proxyName ?? null,
         }),
       });
     },
