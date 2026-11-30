@@ -12,6 +12,7 @@ import { useWebsocket } from "@/hooks/use-websocket";
 import { WebSocketMessageType } from "@/lib/websocket-types";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useDebounce, useDebouncedCallback } from "use-debounce";
+import { useDownloadSpeeds } from "@/hooks/use-download-speeds";
 
 const DEFAULT_FILTERS: FileFilter = {
   search: "",
@@ -77,6 +78,7 @@ export function useFiles(
     { ...DEFAULT_FILTERS, offline: noAccountSpecified },
   );
   const [page, setPage] = useState(1);
+  const downloadSpeeds = useDownloadSpeeds();
   const params = new URLSearchParams({
     limit: String(PAGE_SIZE),
     page: String(page),
@@ -351,6 +353,9 @@ export function useFiles(
             sensitivity: "base",
           });
           break;
+        case "speed":
+          cmp = (downloadSpeeds[a.uniqueId] ?? 0) - (downloadSpeeds[b.uniqueId] ?? 0);
+          break;
         default:
           cmp = a.messageId - b.messageId;
       }
@@ -373,6 +378,7 @@ export function useFiles(
     filters.transferStatus,
     filters.sort,
     filters.order,
+    downloadSpeeds,
   ]);
 
   const totalPages = useMemo(() => {

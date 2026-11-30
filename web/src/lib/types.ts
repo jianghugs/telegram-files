@@ -152,7 +152,8 @@ export type SortFields =
   | "size"
   | "reaction_count"
   | "file_name"
-  | "type";
+  | "type"
+  | "speed";
 
 export type FileFilter = {
   search: string;

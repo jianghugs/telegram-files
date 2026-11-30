@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { SWRProvider } from "@/components/swr-provider";
 import { SettingsProvider } from "@/hooks/use-settings";
 import { WebSocketProvider } from "@/hooks/use-websocket";
+import { DownloadSpeedsProvider } from "@/hooks/use-download-speeds";
 import { env } from "@/env";
 import { TelegramAccountProvider } from "@/hooks/use-telegram-account";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -66,11 +67,13 @@ export default async function RootLayout({
               <AdminAuthGate>
                 <SWRProvider>
                   <WebSocketProvider>
+                    <DownloadSpeedsProvider>
                     <SettingsProvider>
                       <TelegramAccountProvider>
                         {children}
                       </TelegramAccountProvider>
                     </SettingsProvider>
+                    </DownloadSpeedsProvider>
                   </WebSocketProvider>
                 </SWRProvider>
               </AdminAuthGate>

@@ -109,6 +109,7 @@ const SORTABLE_COLUMNS: Partial<Record<string, SortFields>> = {
   content: "file_name",
   type: "type",
   size: "size",
+  speed: "speed",
   extra: "date",
 };
 

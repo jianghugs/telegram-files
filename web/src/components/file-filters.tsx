@@ -591,6 +591,7 @@ const SortFilter = ({ sort, order, onChange }: SortFilterProps) => {
     { value: "date", label: t("Sent Date") },
     { value: "completion_date", label: t("Downloaded Date") },
     { value: "size", label: t("File Size") },
+    { value: "speed", label: t("Speed") },
     { value: "reaction_count", label: t("Reaction Count") },
   ] as const;
 
