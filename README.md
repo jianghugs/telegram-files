@@ -148,6 +148,7 @@ matter most:
 | `HTTP_ALLOWED_ORIGINS` | — | Extra allowed origins for the UI |
 | `AUTH_LOGIN_ATTEMPTS_PER_MINUTE` | `10` | Login rate limit |
 | `FILE_READS_PER_MINUTE` | `120` | File read rate limit |
+| `FILE_MISSING_CHECK_INTERVAL_SECONDS` | `600` | Remove completed records whose local file no longer exists; check interval in seconds, `0` disables |
 | `PUID` / `PGID` | `0` | Owner of the files inside the mounted volume |
 | `NGINX_PORT` | `80` | Port the bundled Nginx listens on |
 | `DB_TYPE` / `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | — | Use MySQL or PostgreSQL instead of SQLite |

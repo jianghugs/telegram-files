@@ -102,6 +102,14 @@ public class Config {
             "prod".equals(APP_ENV) ? 0 : 100
     );
 
+    /**
+     * Interval in seconds for removing completed file records whose local file no longer exists.
+     * Defaults to 10 minutes; set to 0 to disable.
+     */
+    public static final int FILE_MISSING_CHECK_INTERVAL_SECONDS = Convert.toInt(
+            System.getenv("FILE_MISSING_CHECK_INTERVAL_SECONDS"), 600
+    );
+
     public static final String OPENAI_MODEL = StrUtil.blankToDefault(System.getenv("OPENAI_MODEL"), ChatModel.GPT_4O_MINI.asString());
 
     public static final DeploymentOptions VIRTUAL_THREAD_DEPLOYMENT_OPTIONS = new DeploymentOptions()

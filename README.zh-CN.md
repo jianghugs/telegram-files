@@ -143,6 +143,7 @@ docker run --rm --entrypoint tfm \
 | `HTTP_ALLOWED_ORIGINS` | — | 额外的界面允许来源 |
 | `AUTH_LOGIN_ATTEMPTS_PER_MINUTE` | `10` | 登录频率限制 |
 | `FILE_READS_PER_MINUTE` | `120` | 文件读取频率限制 |
+| `FILE_MISSING_CHECK_INTERVAL_SECONDS` | `600` | 本地文件已不存在时清理对应记录，检查间隔秒数，`0` 关闭 |
 | `PUID` / `PGID` | `0` | 挂载卷内文件的所有者 |
 | `NGINX_PORT` | `80` | 自带 Nginx 的监听端口 |
 | `DB_TYPE` / `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | — | 使用 MySQL 或 PostgreSQL 替代 SQLite |

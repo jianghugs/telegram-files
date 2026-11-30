@@ -61,6 +61,7 @@ public class TelegramVerticle extends AbstractVerticle {
     private long avgSpeedPersistenceTimerId;
 
     private long downloadStatusReconciliationTimerId;
+    private long missingFileReconcileTimerId;
 
     private volatile TdApi.ConnectionState lastConnectionState;
 
@@ -131,6 +132,7 @@ public class TelegramVerticle extends AbstractVerticle {
         Future.all(initEventConsumer(), initAvgSpeed(), initIdleSleep())
                 .compose(_ -> this.enableProxy(this.proxyName, tdlibClient))
                 .compose(_ -> this.initDownloadStatusReconciliation())
+                .compose(_ -> this.initMissingFileReconciliation())
                 .onSuccess(_ -> startPromise.complete())
                 .onFailure(startPromise::fail);
     }
@@ -176,6 +178,10 @@ public class TelegramVerticle extends AbstractVerticle {
         if (downloadStatusReconciliationTimerId != 0) {
             vertx.cancelTimer(downloadStatusReconciliationTimerId);
             downloadStatusReconciliationTimerId = 0;
+        }
+        if (missingFileReconcileTimerId != 0) {
+            vertx.cancelTimer(missingFileReconcileTimerId);
+            missingFileReconcileTimerId = 0;
         }
         synchronized (lifecycleLock) {
             this.needDelete = needDelete;
@@ -1273,6 +1279,66 @@ public class TelegramVerticle extends AbstractVerticle {
                     }
                 })
                 .onFailure(e -> log.error("[%s] Failed to get downloading files for reconciliation: %s".formatted(getRootId(), e.getMessage())));
+    }
+
+    private Future<Void> initMissingFileReconciliation() {
+        int intervalSeconds = Config.FILE_MISSING_CHECK_INTERVAL_SECONDS;
+        if (intervalSeconds <= 0) {
+            log.debug("[%s] Missing file reconciliation disabled".formatted(getRootId()));
+            return Future.succeededFuture();
+        }
+        if (missingFileReconcileTimerId == 0) {
+            // First pass shortly after startup, then on the configured interval.
+            vertx.setTimer(Math.min(intervalSeconds, 60) * 1000L, _ -> reconcileMissingLocalFiles());
+            missingFileReconcileTimerId = vertx.setPeriodic(intervalSeconds * 1000L, _ -> reconcileMissingLocalFiles());
+            log.debug("[%s] Missing file reconciliation timer initialized (every %ds)".formatted(getRootId(), intervalSeconds));
+        }
+        return Future.succeededFuture();
+    }
+
+    /**
+     * Drops records whose local file no longer exists, e.g. because it was deleted
+     * outside the application. The database drives what the UI shows, so a record
+     * pointing at a missing path would keep reporting a stale size and fail to play.
+     */
+    private void reconcileMissingLocalFiles() {
+        if (!authorized || telegramRecord == null) {
+            return;
+        }
+
+        DataVerticle.fileRepository.getByDownloadStatus(telegramRecord.id(), FileRecord.DownloadStatus.completed)
+                .onSuccess(fileRecords -> {
+                    if (fileRecords == null || fileRecords.isEmpty()) {
+                        return;
+                    }
+
+                    int[] removedCount = {0};
+                    fileRecords.forEach(fileRecord -> {
+                        String localPath = fileRecord.localPath();
+                        if (StrUtil.isBlank(localPath) || FileUtil.exist(localPath)) {
+                            return;
+                        }
+
+                        removedCount[0]++;
+                        log.info("[%s] Reconciliation: local file missing, removing record: %s (%s)"
+                                .formatted(getRootId(), fileRecord.uniqueId(), localPath));
+                        DataVerticle.fileRepository.deleteByUniqueId(fileRecord.uniqueId())
+                                .onSuccess(_ -> sendEvent(EventPayload.build(EventPayload.TYPE_FILE_STATUS, new JsonObject()
+                                        .put("fileId", fileRecord.id())
+                                        .put("uniqueId", fileRecord.uniqueId())
+                                        .put("removed", true)
+                                )))
+                                .onFailure(e -> log.error("[%s] Failed to remove record for missing file %s: %s"
+                                        .formatted(getRootId(), fileRecord.uniqueId(), e.getMessage())));
+                    });
+
+                    if (removedCount[0] > 0) {
+                        log.info("[%s] Reconciliation completed: removed %d records with missing local files"
+                                .formatted(getRootId(), removedCount[0]));
+                    }
+                })
+                .onFailure(e -> log.error("[%s] Failed to load completed files for reconciliation: %s"
+                        .formatted(getRootId(), e.getMessage())));
     }
 
     private void onConnectionStateUpdated(TdApi.ConnectionState connectionState) {
