@@ -1,14 +1,14 @@
-> **Important Note:** You should backup your data before migrating to a new database system. This guide assumes you have an existing SQLite database and want to migrate to either MySQL or PostgreSQL.
+> 返回 [README](../README.md) · Back to [README](../README.md)
+>
+> **先备份。** 迁移前请把 `$APP_ROOT`（通常是 `./data`）整个目录备份一份，尤其是默认的 SQLite 库 `./data/data.db`。
 
-## 🔧 Step-by-Step Guide: Migrate from SQLite to MySQL or PostgreSQL
+# 🔧 从 SQLite 迁移到 MySQL / PostgreSQL
 
----
+## ✅ 第 1 步：配置数据库连接
 
-### ✅ Step 1: Prepare `.env` File
+在 `docker-compose.yaml` 同目录下准备 `.env`（可从 `.env.example` 复制），填好 Telegram 凭据和数据库变量。
 
-Create a `.env` file in the root of your project (same location as your `docker-compose.yaml`).
-
-#### 🔸 For **MySQL**:
+**MySQL**
 
 ```env
 DB_TYPE=mysql
@@ -19,7 +19,7 @@ DB_PASSWORD=password
 DB_NAME=telegram-files
 ```
 
-#### 🔹 For **PostgreSQL**:
+**PostgreSQL**
 
 ```env
 DB_TYPE=postgres
@@ -30,182 +30,110 @@ DB_PASSWORD=postgres
 DB_NAME=telegram-files
 ```
 
-Also include:
-
 ```env
 TELEGRAM_API_ID=your_api_id
 TELEGRAM_API_HASH=your_api_hash
 ```
 
+> 保留 `APP_ROOT=/app/data`，SQLite 库和历史文件仍然会在原来的位置，便于回滚。
+
 ---
 
-### ✅ Step 2: Enable the Database Service in `docker-compose.yaml`
+## ✅ 第 2 步：用 profile 启动数据库服务
 
-Uncomment the corresponding service block for **MySQL** or **PostgreSQL**.
+`docker-compose.yaml` 里的 `telegram-files-mysql` / `telegram-files-postgres` 两个服务都放在 compose profile 后面，
+默认不会启动，指定 profile 才会拉起（数据目录分别是 `./data/db/mysql`、`./data/db/postgres`）：
 
-#### 🔸 Example: Enable MySQL
+**MySQL**
 
-```yaml
-telegram-files-mysql:
-  container_name: telegram-files-mysql
-  image: mysql:8
-  restart: always
-  environment:
-    MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-password}
-    MYSQL_DATABASE: ${DB_NAME:-telegram-files}
-    MYSQL_USER: ${DB_USER:-mysql}
-    MYSQL_PASSWORD: ${DB_PASSWORD:-password}
-  command:
-    --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
-  volumes:
-    - ./data/db/data:/var/lib/mysql
-  healthcheck:
-    test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$MYSQL_ROOT_PASSWORD" ]
-    interval: 10s
-    timeout: 5s
-    retries: 5
-    start_period: 30s
+```sh
+docker compose --profile mysql up -d
 ```
 
-#### 🔹 Example: Enable PostgreSQL
+**PostgreSQL**
 
-```yaml
-telegram-files-postgres:
-  container_name: telegram-files-postgres
-  image: postgres:15-alpine
-  restart: always
-  environment:
-    PGUSER: ${DB_USER:-postgres}
-    POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
-    POSTGRES_DB: ${DB_NAME:-telegram-files}
-    PGDATA: /var/lib/postgresql/data/pgdata
-  volumes:
-    - ./data/db/data:/var/lib/postgresql/data
-  healthcheck:
-    test: [ 'CMD', 'pg_isready' ]
-    interval: 1s
-    timeout: 3s
-    retries: 30
+```sh
+docker compose --profile postgres up -d
+```
+
+数据库容器起来后会先跑自带的 healthcheck，`telegram-files` 服务通过 `depends_on` 的 `required: false`
+条件等待它就绪，因此不需要手工改 `depends_on`。
+
+---
+
+## ✅ 第 3 步：让应用建好新库的表结构
+
+`DB_*` 变量已生效时，应用启动会自动在新库里创建所需表结构：
+
+```sh
+docker compose logs -f telegram-files
+```
+
+看到启动成功（API server started）后，新库里已经有一份空表。**到这一步先别急着导数据**，导之前建议停掉容器，
+避免写入冲突：
+
+```sh
+docker compose stop telegram-files
 ```
 
 ---
 
-### ✅ Step 3: Configure the Application to Use the New Database
+## ✅ 第 4 步：导出 SQLite 数据
 
-In the `telegram-files` service section, uncomment the database environment variables:
+宿主机需要装 `sqlite3`（容器内没有）。默认库文件是 `./data/data.db`：
 
-```yaml
-    environment:
-      APP_ENV: "prod"
-      APP_ROOT: "/app/data"
-      TELEGRAM_API_ID: ${TELEGRAM_API_ID}
-      TELEGRAM_API_HASH: ${TELEGRAM_API_HASH}
-      DB_TYPE: ${DB_TYPE}
-      DB_HOST: ${DB_HOST}
-      DB_PORT: ${DB_PORT}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-      DB_NAME: ${DB_NAME}
+```sh
+sqlite3 ./data/data.db ".tables"                       # 先确认库文件路径正确
+sqlite3 ./data/data.db .dump > sqlite_dump.sql
 ```
 
-Also uncomment the appropriate `depends_on` block:
+SQLite 的 `.dump` 会带上 `PRAGMA`、`BEGIN TRANSACTION`、`CREATE TABLE` 等语句，直接灌进 MySQL/PostgreSQL 会报错。
+建议只保留 `INSERT INTO` 行（表结构交给应用创建）：
 
-#### 🔸 For MySQL:
-
-```yaml
-    depends_on:
-      telegram-files-mysql:
-        condition: service_healthy
+```sh
+grep -E "^INSERT INTO" sqlite_dump.sql > data_only.sql
 ```
 
-#### 🔹 For PostgreSQL:
-
-```yaml
-    depends_on:
-      telegram-files-postgres:
-        condition: service_healthy
-```
+> 如果新版应用的表结构有变化（字段增删），`INSERT` 列不对时应改用
+> `sqlite3 -header -csv ./data/data.db "SELECT * FROM <表>" > <表>.csv` 再按列导入。
 
 ---
 
-### ✅ Step 4: Start the Containers
+## ✅ 第 5 步：导入数据
 
-Run:
+**导入 MySQL**
 
-```bash
-docker-compose up -d
+```sh
+docker exec -i telegram-files-mysql mysql -u root -p"$DB_PASSWORD" "$DB_NAME" < data_only.sql
 ```
 
-Wait for the database container and `telegram-files` container to become healthy. The application will automatically create the necessary tables in the new database.
+**导入 PostgreSQL**
+
+```sh
+docker cp data_only.sql telegram-files-postgres:/tmp/data_only.sql
+docker exec -it telegram-files-postgres psql -U "$DB_USER" -d "$DB_NAME" -f /tmp/data_only.sql
+```
+
+SQLite 的双引号字符串与 MySQL/PostgreSQL 的语法基本兼容；若遇到 `\"` 转义报错，可在导入前统一替换为 `''`。
 
 ---
 
-### ✅ Step 5: Export Data from SQLite
+## ✅ 第 6 步：校验并启动
 
-Make sure you have `sqlite3` installed on your host system (not inside a container).
+先确认行数对得上：
 
-Then run:
-
-```bash
-sqlite3 ./data/database.sqlite .dump > sqlite_dump.sql
+```sh
+# PostgreSQL
+docker exec -it telegram-files-postgres psql -U "$DB_USER" -d "$DB_NAME" -c "SELECT COUNT(*) FROM file_record;"
+# MySQL
+docker exec -it telegram-files-mysql mysql -u root -p"$DB_PASSWORD" "$DB_NAME" -e "SELECT COUNT(*) FROM file_record;"
 ```
 
-✅ Since your schema is already compatible with MySQL/PostgreSQL, **no modification of the SQL file is needed**.
+再启动应用：
 
----
-
-### ✅ Step 6: Import the Dump into MySQL or PostgreSQL
-
-#### 🔸 Import into MySQL
-
-```bash
-docker exec -i telegram-files-mysql mysql -u root -ppassword telegram-files < sqlite_dump.sql
+```sh
+docker compose --profile postgres up -d      # 或 --profile mysql
 ```
 
-#### 🔹 Import into PostgreSQL
-
-First, copy the dump file into the container:
-
-```bash
-docker cp sqlite_dump.sql telegram-files-postgres:/tmp/sqlite_dump.sql
-```
-
-Then execute:
-
-```bash
-docker exec -it telegram-files-postgres psql -U postgres -d telegram-files -f /tmp/sqlite_dump.sql
-```
-
----
-
-### ✅ Step 7: Verify the Data
-
-You can verify that the data was successfully imported by connecting to the database container and checking row counts.
-
-#### Example: For PostgreSQL
-
-```bash
-docker exec -it telegram-files-postgres psql -U postgres -d telegram-files
-```
-
-```sql
-SELECT COUNT(*) FROM file_record;
-SELECT COUNT(*) FROM setting_record;
-```
-
-#### Example: For MySQL
-
-```bash
-docker exec -it telegram-files-mysql mysql -u root -ppassword telegram-files
-```
-
-```sql
-SELECT COUNT(*) FROM file_record;
-SELECT COUNT(*) FROM setting_record;
-```
-
----
-
-## ✅ Done!
-
-Your application is now running on **MySQL or PostgreSQL** with all the original data from the SQLite database fully migrated.
+打开界面确认文件列表、设置、自动化规则都在。**回滚方式**：把 `.env` 里的 `DB_*` 变量清空，应用会回到
+`$APP_ROOT/data.db` 这份 SQLite 库，原数据一直没动过。

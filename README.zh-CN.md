@@ -8,7 +8,6 @@
 <p align="center">
 	<img src="https://img.shields.io/github/license/jianghugs/telegram-files?style=default&logo=opensourceinitiative&logoColor=white&color=0080ff" alt="license">
 	<img src="https://img.shields.io/github/last-commit/jianghugs/telegram-files?style=default&logo=git&logoColor=white&color=0080ff" alt="last-commit">
-	<img src="https://img.shields.io/github/v/release/jianghugs/telegram-files?style=default&logo=git&logoColor=white&color=0080ff" alt="release">
 </p>
 <p align="center">
     <b><a href="README.md">English</a> · <a href="README.zh-CN.md">中文</a></b>
@@ -20,11 +19,10 @@
 - [📍 概览](#-概览)
 - [🧩 截图](#-截图)
 - [🚀 快速开始](#-快速开始)
-- [⌨️ 开发](#-开发)
-    - [☑️ 环境要求](#-环境要求)
-    - [⚙️ 安装](#-安装)
-- [📌 项目路线图](#-项目路线图)
-- [🔰 参与贡献](#-参与贡献)
+- [⚙️ 配置](#️-配置)
+- [🧩 可选模块](#-可选模块)
+- [📚 文档](#-文档)
+- [⌨️ 开发](#️-开发)
 - [🎗 许可证](#-许可证)
 - [🆗 常见问题](#-常见问题)
 
@@ -36,8 +34,10 @@
 * 支持多个 Telegram 账号同时管理和下载文件
 * 随时暂停和恢复下载，并自动将文件转移到指定目的地
 * 已下载的视频和图片即时预览
-* 完全响应式设计，移动端友好，支持 PWA（渐进式 Web 应用）与离线访问
-* 可通过 Telegram 分享链接轻松抓取文件
+* 规则化自动处理：过滤表达式决定保留哪些消息，转移策略决定文件落在哪里
+* 完全响应式设计，移动端友好，支持 PWA 与离线访问
+* 可通过 Telegram 分享链接抓取文件
+* 界面中英双语，随时在中文与 English 之间切换
 
 ---
 
@@ -65,53 +65,110 @@
 
 开始使用 telegram-files 之前，需要先在 [Telegram API](https://my.telegram.org/apps) 页面申请 api id 和 api hash。
 
-**⚡ 本地构建（推荐）**
-
-从源码构建镜像并在本地运行（不拉取任何远程镜像）：
+**⚡ 使用已发布的镜像（推荐）**
 
 ```sh
-docker build -f Dockerfile.local -t telegram-files:local .
+docker pull jianghugs/telegram-files:0.4.1
 ```
-
-**使用 `docker`**
-&nbsp; [<img align="center" src="https://img.shields.io/badge/Docker-2CA5E0.svg?style={badge_style}&logo=docker&logoColor=white" />](https://www.docker.com/)
 
 ```shell
 docker run -d \
   --name telegram-files \
   --restart always \
-  -e APP_ENV=${APP_ENV:-prod} \
-  -e APP_ROOT=${APP_ROOT:-/app/data} \
-  -e HTTP_SECURE_COOKIES=${HTTP_SECURE_COOKIES:-false} \
-  -e TELEGRAM_API_ID=${TELEGRAM_API_ID} \
-  -e TELEGRAM_API_HASH=${TELEGRAM_API_HASH} \
+  -e APP_ENV=prod \
+  -e APP_ROOT=/app/data \
+  -e HTTP_SECURE_COOKIES=false \
+  -e TELEGRAM_API_ID=$TELEGRAM_API_ID \
+  -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
   -p 6543:80 \
   -v ./data:/app/data \
-  telegram-files:local
+  jianghugs/telegram-files:0.4.1
 ```
 
 **使用 `docker-compose`**
 
-将 [docker-compose.yaml](docker-compose.yaml) 和 [.env.example](.env.example) 复制到你的项目目录，然后运行：
+将 [docker-compose.yaml](docker-compose.yaml) 和 [.env.example](.env.example) 复制到你的项目目录，在 `.env` 里填好 Telegram
+凭据，然后运行：
 
 ```sh
 docker compose up -d --build
 ```
 
-**安装到 unRaid**
+compose 会用 [Dockerfile.local](Dockerfile.local) 在本地构建镜像。如果想直接用已发布的镜像，把 `telegram-files`
+服务的 `build:` 段换成 `image: jianghugs/telegram-files:0.4.1`。
 
-在 unRaid 上，从社区源（Community Repositories）搜索 `telegram-files` 安装。
+**⚡ 从源码构建**
 
-> **安全提示：** 管理接口、文件预览和 WebSocket 都需要管理员会话。对外暴露服务前，请使用 HTTPS、配置 `HTTP_ALLOWED_ORIGINS` 并完成首个管理员的初始化。
+```sh
+docker build -f Dockerfile.local -t telegram-files:local .
+```
+
+> **安全提示：** 管理接口、文件预览和 WebSocket 都需要管理员会话。对外暴露服务前，请使用 HTTPS、配置
+> `HTTP_ALLOWED_ORIGINS` 并完成首个管理员的初始化。
 
 首次启动时，API 会打印一个 15 分钟有效的一次性初始化码。从回环地址或同一局域网打开界面并创建第一个管理员，再对外暴露服务。反向代理必须保留 `X-Real-IP`、`X-Forwarded-Host`、`X-Forwarded-Proto` 请求头；自带的 Nginx 配置已经处理了这些。
 
 密码找回仅限本机操作，并会注销所有活跃会话：
 
 ```sh
-java -cp api/build/libs/telegram-files.jar telegram.files.Maintain admin reset-password owner
-java -cp api/build/libs/telegram-files.jar telegram.files.Maintain admin apply-reset owner
+docker run --rm --entrypoint tfm \
+  -v ./data:/app/data \
+  -e APP_ROOT=/app/data \
+  -e TELEGRAM_API_ID=$TELEGRAM_API_ID \
+  -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
+  jianghugs/telegram-files:0.4.1 admin reset-password owner
+docker run --rm --entrypoint tfm \
+  -v ./data:/app/data \
+  -e APP_ROOT=/app/data \
+  -e TELEGRAM_API_ID=$TELEGRAM_API_ID \
+  -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
+  jianghugs/telegram-files:0.4.1 admin apply-reset owner
 ```
+
+---
+
+## ⚙️ 配置
+
+所有配置都是环境变量，完整带注释的清单见 [.env.example](.env.example)，最常用的几项：
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `TELEGRAM_API_ID` / `TELEGRAM_API_HASH` | — | **必填**，在 [my.telegram.org](https://my.telegram.org/apps) 申请 |
+| `APP_ENV` | `prod` | 运行环境 |
+| `APP_ROOT` | `/app/data` | 数据根目录；默认 SQLite 库在 `$APP_ROOT/data.db` |
+| `LOG_LEVEL` | `INFO` | 应用日志级别 |
+| `TELEGRAM_LOG_LEVEL` | `0` | TDLib 日志级别（0–5） |
+| `HTTP_HOST` | `0.0.0.0` | API 监听地址 |
+| `HTTP_SECURE_COOKIES` | `false` | 走 HTTPS 时设为 `true` |
+| `HTTP_ALLOWED_ORIGINS` | — | 额外的界面允许来源 |
+| `AUTH_LOGIN_ATTEMPTS_PER_MINUTE` | `10` | 登录频率限制 |
+| `FILE_READS_PER_MINUTE` | `120` | 文件读取频率限制 |
+| `PUID` / `PGID` | `0` | 挂载卷内文件的所有者 |
+| `NGINX_PORT` | `80` | 自带 Nginx 的监听端口 |
+| `DB_TYPE` / `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | — | 使用 MySQL 或 PostgreSQL 替代 SQLite |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` / `OPENAI_BASE_URL` | `gpt-4o-mini` | 仅 `GROUP_BY_AI` 转移策略需要 |
+| `SHARE_ENABLED` 等 `SHARE_*` | `false` | 共享节点模块，见下 |
+| `QBITTORRENT_*` | — | 仅 `share` profile 使用 |
+
+## 🧩 可选模块
+
+**外部数据库。** compose 里的 MySQL 与 PostgreSQL 服务放在 profile 后面。设置好 `DB_*` 变量、备份好数据后，启动对应 profile：
+
+```sh
+docker compose --profile postgres up -d     # 或 --profile mysql
+```
+
+从已有 SQLite 库迁移的步骤见[迁移指南](misc/sqlite-to-mysql-or-postgres-migration-guide.md)。
+
+**共享节点模块。** 默认关闭。需要 `SHARE_ENABLED=true`、`SECRET_STORE_MASTER_KEY`（用 `openssl rand -base64 32`
+生成）以及 HTTPS 的 `SEED_PLATFORM_URL`。`share` profile 还会额外启动一个 qBittorrent 伴生容器，用于共享内容的做种与取回。
+
+**自动化规则。** 过滤表达式决定保留哪些消息；转移策略（直接、按会话分组、按类型分组、AI 分组）决定目的地和目录结构。见[过滤表达式指南](misc/filter-expression-guide.md)。
+
+## 📚 文档
+
+- [过滤表达式指南](misc/filter-expression-guide.md) —— 自动化规则使用的 JEXL 表达式语法
+- [SQLite → MySQL / PostgreSQL 迁移指南](misc/sqlite-to-mysql-or-postgres-migration-guide.md)
 
 ---
 
@@ -119,97 +176,39 @@ java -cp api/build/libs/telegram-files.jar telegram.files.Maintain admin apply-r
 
 ### ☑️ 环境要求
 
-开始开发 telegram-files 之前，请确保运行环境满足以下要求：
-
-- **编程语言：** JDK25 LTS、TypeScript
-- **包管理器：** Gradle 9.8.2（通过自带 wrapper）、Npm
+- **编程语言：** JDK 25、TypeScript
+- **包管理器：** Gradle 9.8.2（自带 wrapper）、npm
 - **容器运行时：** Docker
 
 ### ⚙️ 安装
 
-用以下任一方式安装 telegram-files：
-
-**从源码构建：**
-
-1. 克隆 telegram-files 仓库：
-
 ```sh
 git clone https://github.com/jianghugs/telegram-files
-```
-
-2. 进入项目目录：
-
-```sh
 cd telegram-files
 ```
 
-3. 安装项目依赖：
-
-**使用 `npm`**
-&nbsp; [<img align="center" src="https://img.shields.io/badge/npm-CB3837.svg?style={badge_style}&logo=npm&logoColor=white" />](https://www.npmjs.com/)
+**使用 `npm`**（Web 界面）
 
 ```sh
 cd web
 npm install
+npm run dev
 ```
 
-**使用 `gradle`**
-&nbsp; [<img align="center" src="https://img.shields.io/badge/Gradle-02303A.svg?style={badge_style}&logo=gradle&logoColor=white" />](https://gradle.org/)
+**使用 `gradle`**（API）
 
 ```sh
 cd api
 ./gradlew build
 ```
 
-**使用 `docker`**
-&nbsp; [<img align="center" src="https://img.shields.io/badge/Docker-2CA5E0.svg?style={badge_style}&logo=docker&logoColor=white" />](https://www.docker.com/)
+**使用 `docker`**（完整服务）
 
 ```sh
 docker build -f Dockerfile.local -t telegram-files:local .
 ```
 
-## 📌 项目路线图
-
-- ✅ **`Task 1`**：按设定规则自动下载文件。
-- ✅ **`Task 2`**：下载统计与报告。
-- ✅ **`Task 3`**：改进 Telegram 登录功能。
-- ✅ **`Task 4`**：支持自动将文件转移到其他目的地。
-- ✅ **`Task 5`**：文件表格使用虚拟列表优化。
-- ✅ **`Task 6`**：预加载文件信息以支持快速检索。
-
----
-
-## 🔰 参与贡献
-
-- **💬 [加入讨论](https://github.com/jianghugs/telegram-files/discussions)**：分享你的见解、反馈或提问。
-- **🐛 [报告问题](https://github.com/jianghugs/telegram-files/issues)**：提交 bug 或为 `telegram-files` 项目提功能需求。
-- **💡 [提交 Pull Request](https://github.com/jianghugs/telegram-files/blob/main/CONTRIBUTING.md)**：查看现有 PR，并提交你自己的 PR。
-
-<details closed>
-<summary>贡献指南</summary>
-
-1. **Fork 仓库**：先把项目仓库 Fork 到你的 GitHub 账号。
-2. **克隆到本地**：用 git 客户端把 Fork 后的仓库克隆到本地。
-   ```sh
-   git clone https://github.com/jianghugs/telegram-files
-   ```
-3. **新建分支**：始终在新分支上开发，并起一个描述性名字。
-   ```sh
-   git checkout -b new-feature-x
-   ```
-4. **修改代码**：在本地开发和测试你的改动。
-5. **提交改动**：用清晰的信息提交你的改动。
-   ```sh
-   git commit -m 'Implemented new feature x.'
-   ```
-6. **推送到 GitHub**：把改动推送到你 Fork 的仓库。
-   ```sh
-   git push origin new-feature-x
-   ```
-7. **发起 Pull Request**：向原项目仓库发起 PR，清楚描述改动内容和动机。
-8. **等待评审**：PR 评审通过后会被合入 main 分支。感谢你的贡献！
-
-</details>
+预编译的 TDLib 原生库已提交在 `tdlib/linux_amd64` 与 `tdlib/linux_arm64`，构建镜像不需要自行编译 TDLib。
 
 ---
 
@@ -223,16 +222,16 @@ docker build -f Dockerfile.local -t telegram-files:local .
 
 **Q.** 网页的 spoiler（模糊遮罩）是静态的，怎么解决？
 
-**A.** 1. 因为 `CSS Houdini Paint API` 并非所有浏览器都支持。2. 它仅在 https 下生效。
+**A.** 该模糊效果使用 CSS Houdini Paint API，并非所有浏览器都支持，且仅在 HTTPS 下生效。
 <details closed>
-<summary>在 http 环境下，可用以下方法解决</summary>
+<summary>HTTP 环境下的临时办法</summary>
 
-打开 `chrome://flags` 页面，搜索 `Insecure origins treated as secure`，把网页地址加进列表。
+打开 `chrome://flags`，搜索 `Insecure origins treated as secure`，把网页地址加进列表。
 </details>
 
 **Q.** 怎么使用 telegram-files 维护工具？
 
-**A.** 可以用以下命令运行维护工具（**运行前请先停止 telegram-files 容器**）：
+**A.** 先停止 telegram-files 容器，再用以下命令运行 `tfm` 入口（**运行前请先停止容器**）：
 <details closed>
 <summary>命令</summary>
 
@@ -243,7 +242,7 @@ docker run --rm \
   -e APP_ROOT=${APP_ROOT:-/app/data} \
   -e TELEGRAM_API_ID=${TELEGRAM_API_ID} \
   -e TELEGRAM_API_HASH=${TELEGRAM_API_HASH} \
-  telegram-files:local ${Maintenance Command}
+  jianghugs/telegram-files:0.4.1 ${Maintenance Command}
 ```
 
 **维护命令：**
@@ -253,3 +252,7 @@ docker run --rm \
 - `admin reset-password <username>`：签发一次性本机管理员找回码，并注销活跃会话。
 - `admin apply-reset <username>`：使用找回码并交互式设置新的管理员密码。
 </details>
+
+**Q.** 出问题了去哪里反馈？
+
+**A.** 在 <https://github.com/jianghugs/telegram-files/issues> 提 issue，附上日志和复现步骤。

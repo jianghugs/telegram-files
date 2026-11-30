@@ -8,7 +8,6 @@
 <p align="center">
 	<img src="https://img.shields.io/github/license/jianghugs/telegram-files?style=default&logo=opensourceinitiative&logoColor=white&color=0080ff" alt="license">
 	<img src="https://img.shields.io/github/last-commit/jianghugs/telegram-files?style=default&logo=git&logoColor=white&color=0080ff" alt="last-commit">
-	<img src="https://img.shields.io/github/v/release/jianghugs/telegram-files?style=default&logo=git&logoColor=white&color=0080ff" alt="release">
 </p>
 <p align="center">
     <b><a href="README.md">English</a> · <a href="README.zh-CN.md">中文</a></b>
@@ -20,11 +19,10 @@
 - [📍 Overview](#-overview)
 - [🧩 Screenshots](#-screenshots)
 - [🚀 Getting Started](#-getting-started)
+- [⚙️ Configuration](#️-configuration)
+- [🧩 Optional Modules](#-optional-modules)
+- [📚 Documentation](#-documentation)
 - [⌨️ Development](#️-development)
-    - [☑️ Prerequisites](#-prerequisites)
-    - [⚙️ Installation](#-installation)
-- [📌 Project Roadmap](#-project-roadmap)
-- [🔰 Contributing](#-contributing)
 - [🎗 License](#-license)
 - [🆗 FAQs](#-faqs)
 
@@ -33,11 +31,13 @@
 ## 📍 Overview
 
 * Seamless file downloads from Telegram channels and groups
-* Support for multiple Telegram accounts to manage and download files simultaneously
-* Pause and resume downloads anytime, with automatic file transfer to designated destinations
+* Multiple Telegram accounts managed and downloading simultaneously
+* Pause and resume downloads anytime, with automatic transfer to a destination
 * Instant preview of downloaded videos and images
-* Fully responsive design with mobile-friendly access, Progressive Web App (PWA) support, and offline capabilities
-* Easily fetch files from Telegram shared links
+* Rule based automation: filter expressions decide what to keep, transfer policies decide where it lands
+* Fully responsive UI with mobile access, PWA and offline support
+* Fetch files from Telegram share links
+* Bilingual interface — switch between 中文 and English at any time
 
 ---
 
@@ -66,42 +66,44 @@
 Before getting started with telegram-files, you should apply a telegram api id and hash. You can apply for it on
 the [Telegram API](https://my.telegram.org/apps) page.
 
-**⚡ Local Build (Recommended)**
-
-Build the image from source and run it locally (no registry pull):
+**⚡ Using the published image (Recommended)**
 
 ```sh
-docker build -f Dockerfile.local -t telegram-files:local .
+docker pull jianghugs/telegram-files:0.4.1
 ```
-
-**Using `docker`**
-&nbsp; [<img align="center" src="https://img.shields.io/badge/Docker-2CA5E0.svg?style={badge_style}&logo=docker&logoColor=white" />](https://www.docker.com/)
 
 ```shell
 docker run -d \
   --name telegram-files \
   --restart always \
-  -e APP_ENV=${APP_ENV:-prod} \
-  -e APP_ROOT=${APP_ROOT:-/app/data} \
-  -e HTTP_SECURE_COOKIES=${HTTP_SECURE_COOKIES:-false} \
-  -e TELEGRAM_API_ID=${TELEGRAM_API_ID} \
-  -e TELEGRAM_API_HASH=${TELEGRAM_API_HASH} \
+  -e APP_ENV=prod \
+  -e APP_ROOT=/app/data \
+  -e HTTP_SECURE_COOKIES=false \
+  -e TELEGRAM_API_ID=$TELEGRAM_API_ID \
+  -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
   -p 6543:80 \
   -v ./data:/app/data \
-  telegram-files:local
+  jianghugs/telegram-files:0.4.1
 ```
 
 **Using `docker-compose`**
 
-Copy [docker-compose.yaml](docker-compose.yaml) and [.env.example](.env.example) to your project directory and run the following command:
+Copy [docker-compose.yaml](docker-compose.yaml) and [.env.example](.env.example) to your project directory, fill in the
+Telegram credentials in `.env`, then:
 
 ```sh
 docker compose up -d --build
 ```
 
-**Install on unRaid**
+The compose file builds the image locally from [Dockerfile.local](Dockerfile.local). If you want to run the published
+image instead, replace the `build:` block of the `telegram-files` service with
+`image: jianghugs/telegram-files:0.4.1`.
 
-On unRaid, install from the Community Repositories by searching for `telegram-files`.
+**⚡ Building from source**
+
+```sh
+docker build -f Dockerfile.local -t telegram-files:local .
+```
 
 > **Security note:** Management APIs, file previews, and WebSockets require an administrator session. Use HTTPS,
 > configure `HTTP_ALLOWED_ORIGINS`, and complete the first-administrator bootstrap before exposing the service.
@@ -113,9 +115,70 @@ LAN and create the first administrator before exposing the service. A reverse pr
 Password recovery is local-only and revokes every active session:
 
 ```sh
-java -cp api/build/libs/telegram-files.jar telegram.files.Maintain admin reset-password owner
-java -cp api/build/libs/telegram-files.jar telegram.files.Maintain admin apply-reset owner
+docker run --rm --entrypoint tfm \
+  -v ./data:/app/data \
+  -e APP_ROOT=/app/data \
+  -e TELEGRAM_API_ID=$TELEGRAM_API_ID \
+  -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
+  jianghugs/telegram-files:0.4.1 admin reset-password owner
+docker run --rm --entrypoint tfm \
+  -v ./data:/app/data \
+  -e APP_ROOT=/app/data \
+  -e TELEGRAM_API_ID=$TELEGRAM_API_ID \
+  -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
+  jianghugs/telegram-files:0.4.1 admin apply-reset owner
 ```
+
+---
+
+## ⚙️ Configuration
+
+All settings are environment variables. The full list with comments lives in [.env.example](.env.example); the ones that
+matter most:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `TELEGRAM_API_ID` / `TELEGRAM_API_HASH` | — | **Required.** Credentials from [my.telegram.org](https://my.telegram.org/apps) |
+| `APP_ENV` | `prod` | Runtime environment |
+| `APP_ROOT` | `/app/data` | Data root; the default SQLite database is `$APP_ROOT/data.db` |
+| `LOG_LEVEL` | `INFO` | Application log level |
+| `TELEGRAM_LOG_LEVEL` | `0` | TDLib log verbosity (0–5) |
+| `HTTP_HOST` | `0.0.0.0` | Listen address of the API |
+| `HTTP_SECURE_COOKIES` | `false` | Set to `true` when served over HTTPS |
+| `HTTP_ALLOWED_ORIGINS` | — | Extra allowed origins for the UI |
+| `AUTH_LOGIN_ATTEMPTS_PER_MINUTE` | `10` | Login rate limit |
+| `FILE_READS_PER_MINUTE` | `120` | File read rate limit |
+| `PUID` / `PGID` | `0` | Owner of the files inside the mounted volume |
+| `NGINX_PORT` | `80` | Port the bundled Nginx listens on |
+| `DB_TYPE` / `DB_HOST` / `DB_PORT` / `DB_USER` / `DB_PASSWORD` / `DB_NAME` | — | Use MySQL or PostgreSQL instead of SQLite |
+| `OPENAI_API_KEY` / `OPENAI_MODEL` / `OPENAI_BASE_URL` | `gpt-4o-mini` | Only needed for the `GROUP_BY_AI` transfer policy |
+| `SHARE_ENABLED` and other `SHARE_*` | `false` | Shared-node module, see below |
+| `QBITTORRENT_*` | — | Only for the `share` profile |
+
+## 🧩 Optional Modules
+
+**External database.** The compose file ships MySQL and PostgreSQL services behind profiles. Set the `DB_*` variables,
+back up your data, then start the matching profile:
+
+```sh
+docker compose --profile postgres up -d     # or: --profile mysql
+```
+
+Migration steps from an existing SQLite database are described in the
+[migration guide](misc/sqlite-to-mysql-or-postgres-migration-guide.md).
+
+**Shared-node module.** Off by default. Requires `SHARE_ENABLED=true`,
+`SECRET_STORE_MASTER_KEY` (generate with `openssl rand -base64 32`) and an HTTPS `SEED_PLATFORM_URL`. The
+`share` profile additionally starts a qBittorrent companion container used to seed and fetch shared content.
+
+**Automation rules.** Filter expressions control which messages are kept; transfer policies (direct, group by chat,
+group by type, group by AI) decide the destination and layout. See the
+[filter expression guide](misc/filter-expression-guide.md).
+
+## 📚 Documentation
+
+- [Filter expression guide](misc/filter-expression-guide.md) — the JEXL expression language used by automation rules
+- [SQLite → MySQL / PostgreSQL migration guide](misc/sqlite-to-mysql-or-postgres-migration-guide.md)
 
 ---
 
@@ -123,127 +186,63 @@ java -cp api/build/libs/telegram-files.jar telegram.files.Maintain admin apply-r
 
 ### ☑️ Prerequisites
 
-Before getting started with telegram-files, ensure your runtime environment meets the following requirements:
-
-- **Programming Language:** JDK25 LTS,TypeScript
-- **Package Manager:** Gradle 9.8.2 via the included wrapper, Npm
+- **Programming Language:** JDK 25, TypeScript
+- **Package Manager:** Gradle 9.8.2 via the included wrapper, npm
 - **Container Runtime:** Docker
 
 ### ⚙️ Installation
 
-Install telegram-files using one of the following methods:
-
-**Build from source:**
-
-1. Clone the telegram-files repository:
-
 ```sh
 git clone https://github.com/jianghugs/telegram-files
-```
-
-2. Navigate to the project directory:
-
-```sh
 cd telegram-files
 ```
 
-3. Install the project dependencies:
-
-**Using `npm`**
-&nbsp; [<img align="center" src="https://img.shields.io/badge/npm-CB3837.svg?style={badge_style}&logo=npm&logoColor=white" />](https://www.npmjs.com/)
+**Using `npm`** (web UI)
 
 ```sh
 cd web
 npm install
+npm run dev
 ```
 
-**Using `gradle`**
-&nbsp; [<img align="center" src="https://img.shields.io/badge/Gradle-02303A.svg?style={badge_style}&logo=gradle&logoColor=white" />](https://gradle.org/)
+**Using `gradle`** (API)
 
 ```sh
 cd api
 ./gradlew build
 ```
 
-**Using `docker`**
-&nbsp; [<img align="center" src="https://img.shields.io/badge/Docker-2CA5E0.svg?style={badge_style}&logo=docker&logoColor=white" />](https://www.docker.com/)
+**Using `docker`** (full stack)
 
 ```sh
 docker build -f Dockerfile.local -t telegram-files:local .
 ```
 
-## 📌 Project Roadmap
-
-- ✅ **`Task 1`**: Automatically download files based on set rules.
-- ✅ **`Task 2`**: Download statistics and reports.
-- ✅ **`Task 3`**: Improve Telegram’s login functionality.
-- ✅ **`Task 4`**: Support auto transfer files to other destinations.
-- ✅ **`Task 5`**: File table is optimized using virtual lists.
-- ✅ **`Task 6`**: Preload file information to support responsible searches.
-
----
-
-## 🔰 Contributing
-
-- **💬 [Join the Discussions](https://github.com/jianghugs/telegram-files/discussions)**: Share your insights, provide
-  feedback, or ask questions.
-- **🐛 [Report Issues](https://github.com/jianghugs/telegram-files/issues)**: Submit bugs found or log feature requests
-  for the `telegram-files` project.
-- **💡 [Submit Pull Requests](https://github.com/jianghugs/telegram-files/blob/main/CONTRIBUTING.md)**: Review open PRs,
-  and submit your own PRs.
-
-<details closed>
-<summary>Contributing Guidelines</summary>
-
-1. **Fork the Repository**: Start by forking the project repository to your github account.
-2. **Clone Locally**: Clone the forked repository to your local machine using a git client.
-   ```sh
-   git clone https://github.com/jianghugs/telegram-files
-   ```
-3. **Create a New Branch**: Always work on a new branch, giving it a descriptive name.
-   ```sh
-   git checkout -b new-feature-x
-   ```
-4. **Make Your Changes**: Develop and test your changes locally.
-5. **Commit Your Changes**: Commit with a clear message describing your updates.
-   ```sh
-   git commit -m 'Implemented new feature x.'
-   ```
-6. **Push to github**: Push the changes to your forked repository.
-   ```sh
-   git push origin new-feature-x
-   ```
-7. **Submit a Pull Request**: Create a PR against the original project repository. Clearly describe the changes and
-   their motivations.
-8. **Review**: Once your PR is reviewed and approved, it will be merged into the main branch. Congratulations on your
-   contribution!
-
-</details>
+The prebuilt TDLib natives are committed under `tdlib/linux_amd64` and `tdlib/linux_arm64`, so no TDLib compilation is
+required to build the image.
 
 ---
 
 ## 🎗 License
 
-This project is protected under the MIT License. For more details,
-refer to the [LICENSE](LICENSE) file.
+This project is protected under the MIT License. For more details, refer to the [LICENSE](LICENSE) file.
 
 ---
 
 ## 🆗 FAQs
 
-**Q.** Web's spoiler is static, how to solve it?
+**Q.** The web spoiler effect is static. How to fix it?
 
-**A.** 1. Because `CSS Houdini Paint API` is not supported by all browsers. 2. It is only supported on https.
+**A.** The blur uses the CSS Houdini Paint API, which is not available in every browser and only works over HTTPS.
 <details closed>
-<summary>Use in http environment, you can use the following method to solve it</summary>
+<summary>Workaround for plain HTTP deployments</summary>
 
-Open the `chrome://flags` page, search for `Insecure origins treated as secure`, and add the address of the web page to
-the list.
+Open `chrome://flags`, search for `Insecure origins treated as secure`, and add the address of the page to the list.
 </details>
 
-**Q.** How to use the telegram-files maintenance tool?
+**Q.** How do I use the telegram-files maintenance tool?
 
-**A.** You can use the following command to run the maintenance tool(**before running the command, you should stop telegram-files container**):
+**A.** Stop the telegram-files container first, then run the `tfm` entrypoint (**stop the container before running it**):
 <details closed>
 <summary>Command</summary>
 
@@ -254,13 +253,17 @@ docker run --rm \
   -e APP_ROOT=${APP_ROOT:-/app/data} \
   -e TELEGRAM_API_ID=${TELEGRAM_API_ID} \
   -e TELEGRAM_API_HASH=${TELEGRAM_API_HASH} \
-  telegram-files:local ${Maintenance Command}
+  jianghugs/telegram-files:0.4.1 ${Maintenance Command}
 ```
 
 **Maintenance Command:**
 
-- `album-caption`: Fixed issue with missing caption for album messages before `0.1.15`.
-- `thumbnail`: Fixed issue with missing clear thumbnail.
+- `album-caption`: Fix missing caption for album messages created before `0.1.15`.
+- `thumbnail`: Fix missing clear thumbnails.
 - `admin reset-password <username>`: Issue a one-time local administrator recovery code and revoke active sessions.
 - `admin apply-reset <username>`: Apply the recovery code and set a new administrator password interactively.
 </details>
+
+**Q.** Something is broken, where do I report it?
+
+**A.** Open an issue at <https://github.com/jianghugs/telegram-files/issues> with logs and reproduction steps.
