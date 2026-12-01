@@ -38,6 +38,7 @@
 * Fully responsive UI with mobile access, PWA and offline support
 * Fetch files from Telegram share links
 * Bilingual interface — switch between 中文 and English at any time
+* Sort the file list by live download speed
 
 ---
 
@@ -69,7 +70,7 @@ the [Telegram API](https://my.telegram.org/apps) page.
 **⚡ Using the published image (Recommended)**
 
 ```sh
-docker pull jianghugs/telegram-files:0.4.1
+docker pull jianghugs/telegram-files:0.4.5
 ```
 
 ```shell
@@ -83,7 +84,7 @@ docker run -d \
   -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
   -p 6543:80 \
   -v ./data:/app/data \
-  jianghugs/telegram-files:0.4.1
+  jianghugs/telegram-files:0.4.5
 ```
 
 **Using `docker-compose`**
@@ -97,7 +98,7 @@ docker compose up -d --build
 
 The compose file builds the image locally from [Dockerfile](Dockerfile). If you want to run the published
 image instead, replace the `build:` block of the `telegram-files` service with
-`image: jianghugs/telegram-files:0.4.1`.
+`image: jianghugs/telegram-files:0.4.5`.
 
 **⚡ Building from source**
 
@@ -120,13 +121,13 @@ docker run --rm --entrypoint tfm \
   -e APP_ROOT=/app/data \
   -e TELEGRAM_API_ID=$TELEGRAM_API_ID \
   -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
-  jianghugs/telegram-files:0.4.1 admin reset-password owner
+  jianghugs/telegram-files:0.4.5 admin reset-password owner
 docker run --rm --entrypoint tfm \
   -v ./data:/app/data \
   -e APP_ROOT=/app/data \
   -e TELEGRAM_API_ID=$TELEGRAM_API_ID \
   -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
-  jianghugs/telegram-files:0.4.1 admin apply-reset owner
+  jianghugs/telegram-files:0.4.5 admin apply-reset owner
 ```
 
 ---
@@ -256,7 +257,7 @@ docker run --rm \
   -e APP_ROOT=${APP_ROOT:-/app/data} \
   -e TELEGRAM_API_ID=${TELEGRAM_API_ID} \
   -e TELEGRAM_API_HASH=${TELEGRAM_API_HASH} \
-  jianghugs/telegram-files:0.4.1 ${Maintenance Command}
+  jianghugs/telegram-files:0.4.5 ${Maintenance Command}
 ```
 
 **Maintenance Command:**

@@ -38,6 +38,7 @@
 * 完全响应式设计，移动端友好，支持 PWA 与离线访问
 * 可通过 Telegram 分享链接抓取文件
 * 界面中英双语，随时在中文与 English 之间切换
+* 按实时下载速度排序文件列表
 
 ---
 
@@ -68,7 +69,7 @@
 **⚡ 使用已发布的镜像（推荐）**
 
 ```sh
-docker pull jianghugs/telegram-files:0.4.1
+docker pull jianghugs/telegram-files:0.4.5
 ```
 
 ```shell
@@ -82,7 +83,7 @@ docker run -d \
   -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
   -p 6543:80 \
   -v ./data:/app/data \
-  jianghugs/telegram-files:0.4.1
+  jianghugs/telegram-files:0.4.5
 ```
 
 **使用 `docker-compose`**
@@ -95,7 +96,7 @@ docker compose up -d --build
 ```
 
 compose 会用 [Dockerfile](Dockerfile) 在本地构建镜像。如果想直接用已发布的镜像，把 `telegram-files`
-服务的 `build:` 段换成 `image: jianghugs/telegram-files:0.4.1`。
+服务的 `build:` 段换成 `image: jianghugs/telegram-files:0.4.5`。
 
 **⚡ 从源码构建**
 
@@ -116,13 +117,13 @@ docker run --rm --entrypoint tfm \
   -e APP_ROOT=/app/data \
   -e TELEGRAM_API_ID=$TELEGRAM_API_ID \
   -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
-  jianghugs/telegram-files:0.4.1 admin reset-password owner
+  jianghugs/telegram-files:0.4.5 admin reset-password owner
 docker run --rm --entrypoint tfm \
   -v ./data:/app/data \
   -e APP_ROOT=/app/data \
   -e TELEGRAM_API_ID=$TELEGRAM_API_ID \
   -e TELEGRAM_API_HASH=$TELEGRAM_API_HASH \
-  jianghugs/telegram-files:0.4.1 admin apply-reset owner
+  jianghugs/telegram-files:0.4.5 admin apply-reset owner
 ```
 
 ---
@@ -245,7 +246,7 @@ docker run --rm \
   -e APP_ROOT=${APP_ROOT:-/app/data} \
   -e TELEGRAM_API_ID=${TELEGRAM_API_ID} \
   -e TELEGRAM_API_HASH=${TELEGRAM_API_HASH} \
-  jianghugs/telegram-files:0.4.1 ${Maintenance Command}
+  jianghugs/telegram-files:0.4.5 ${Maintenance Command}
 ```
 
 **维护命令：**
