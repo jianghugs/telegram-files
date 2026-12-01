@@ -22,7 +22,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -e
-          for v in 0.4.2 0.4.3 0.4.4; do
+          for v in 0.4.2 0.4.3 0.4.4 0.4.5; do
             if gh release view "$v" >/dev/null 2>&1; then
               echo "release $v already exists"
               continue
